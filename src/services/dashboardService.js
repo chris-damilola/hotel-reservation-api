@@ -12,6 +12,7 @@ export const getAdminDashboardStats = async () => {
     completedBookings,
     cancelledBookings,
     rejectedBookings,
+    expiredBookings,
     successfulPayments,
     totalRevenue,
     recentBookings,
@@ -53,6 +54,10 @@ export const getAdminDashboardStats = async () => {
 
     prisma.booking.count({
       where: { status: "REJECTED" },
+    }),
+
+    prisma.booking.count({
+      where: { status: "EXPIRED" },
     }),
 
     prisma.payment.count({
@@ -270,6 +275,10 @@ export const getAdminDashboardStats = async () => {
     rejected: totalBookings
       ? Number(((rejectedBookings / totalBookings) * 100).toFixed(2))
       : 0,
+
+    expired: totalBookings
+      ? Number(((expiredBookings / totalBookings) * 100).toFixed(2))
+      : 0,
   };
 
   const occupancyRate = totalRooms
@@ -294,6 +303,7 @@ export const getAdminDashboardStats = async () => {
       completed: completedBookings,
       cancelled: cancelledBookings,
       rejected: rejectedBookings,
+      expired: expiredBookings,
     },
 
     payments: {
@@ -333,6 +343,7 @@ export const getManagerDashboardStats = async (managerId) => {
     completedBookings,
     cancelledBookings,
     rejectedBookings,
+    expiredBookings,
     successfulPayments,
     totalRevenue,
     recentBookings,
@@ -398,6 +409,15 @@ export const getManagerDashboardStats = async (managerId) => {
       where: {
         status: "REJECTED",
         room: { hotel: { managerId } },
+      },
+    }),
+
+    prisma.booking.count({
+      where: {
+        status: "EXPIRED",
+        room: {
+          hotel: { managerId },
+        },
       },
     }),
 
@@ -674,6 +694,10 @@ export const getManagerDashboardStats = async (managerId) => {
     rejected: totalBookings
       ? Number(((rejectedBookings / totalBookings) * 100).toFixed(2))
       : 0,
+
+    expired: totalBookings
+      ? Number(((expiredBookings / totalBookings) * 100).toFixed(2))
+      : 0,
   };
 
   const occupancyRate = totalRooms
@@ -697,6 +721,7 @@ export const getManagerDashboardStats = async (managerId) => {
       completed: completedBookings,
       cancelled: cancelledBookings,
       rejected: rejectedBookings,
+      expired: expiredBookings,
     },
 
     payments: {

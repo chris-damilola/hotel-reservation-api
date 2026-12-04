@@ -16,7 +16,7 @@ import {
   updateProfileSchema,
   changePasswordSchema,
   updateUserRoleSchema,
-} from "../validator/userValidator.js";
+} from "../validators/userValidator.js";
 
 const router = express.Router();
 

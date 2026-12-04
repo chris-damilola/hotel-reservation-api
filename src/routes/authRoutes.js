@@ -8,7 +8,7 @@ import {
 
 import validate from "../middleware/validateMiddleware.js";
 
-import { registerSchema, loginSchema } from "../validator/authValidator.js";
+import { registerSchema, loginSchema } from "../validators/authValidator.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
 

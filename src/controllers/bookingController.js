@@ -127,6 +127,7 @@ export const getManagerBookings = async (req, res) => {
     "CANCELLED",
     "COMPLETED",
     "REJECTED",
+    "EXPIRED",
   ];
 
   const status = req.query.status?.toUpperCase();

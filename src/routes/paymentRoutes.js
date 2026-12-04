@@ -7,7 +7,7 @@ import {
   getMyPayments,
 } from "../controllers/paymentController.js";
 
-import { createPaymentSchema } from "../validator/paymentValidator.js";
+import { createPaymentSchema } from "../validators/paymentValidator.js";
 
 import validate from "../middleware/validateMiddleware.js";
 import authMiddleware from "../middleware/authMiddleware.js";

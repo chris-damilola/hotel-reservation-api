@@ -48,26 +48,31 @@ export const getPaymentById = async (req, res) => {
   });
 };
 
-// verify payment
+// Verify payment
 export const verifyPayment = async (req, res) => {
   const { paymentId } = req.params;
 
-  const payment = await verifyPaymentService(paymentId, req.user.id);
+  const result = await verifyPaymentService(paymentId, req.user.id);
 
   return res.status(200).json({
     success: true,
-    message: "Payment verified successfully",
+    message: result.requiresManualRefund
+      ? "Payment successful, but the associated booking requires manual refund processing."
+      : "Payment verified successfully",
     data: {
-      payment,
+      payment: result.payment,
+      requiresManualRefund: result.requiresManualRefund,
     },
   });
 };
 
+// Paystack webhook
 export const paystackWebhookController = async (req, res) => {
   try {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     const signature = req.headers["x-paystack-signature"];
 
+    // Validate webhook request
     if (!secret || !signature || !Buffer.isBuffer(req.body)) {
       return res.sendStatus(401);
     }
@@ -76,6 +81,10 @@ export const paystackWebhookController = async (req, res) => {
     const hash = crypto.createHmac("sha512", secret).update(req.body).digest();
 
     // Convert received signature to Buffer
+    if (typeof signature !== "string" || !/^[a-f0-9]{128}$/i.test(signature)) {
+      return res.sendStatus(401);
+    }
+
     const receivedSignature = Buffer.from(signature, "hex");
 
     // Compare signatures securely
@@ -87,19 +96,39 @@ export const paystackWebhookController = async (req, res) => {
     }
 
     // Parse webhook event
-    const event = JSON.parse(req.body.toString());
+    let event;
+
+    try {
+      event = JSON.parse(req.body.toString());
+    } catch {
+      return res.sendStatus(400);
+    }
+
+    // Validate event structure
+    if (
+      !event ||
+      typeof event.event !== "string" ||
+      !event.data ||
+      typeof event.data.reference !== "string"
+    ) {
+      return res.sendStatus(400);
+    }
+
+    const reference = event.data.reference;
 
     // Handle failed payments
     if (event.event === "charge.failed") {
-      const reference = event.data.reference;
-
       await prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`
-      SELECT id
-      FROM "Payment"
-      WHERE "transactionReference" = ${reference}
-      FOR UPDATE
-    `;
+        const lockedPayments = await tx.$queryRaw`
+          SELECT id
+          FROM "Payment"
+          WHERE "transactionReference" = ${reference}
+          FOR UPDATE
+        `;
+
+        if (lockedPayments.length === 0) {
+          return;
+        }
 
         await tx.payment.updateMany({
           where: {
@@ -120,8 +149,6 @@ export const paystackWebhookController = async (req, res) => {
       return res.sendStatus(200);
     }
 
-    const reference = event.data.reference;
-
     // Find payment using transaction reference
     const payment = await prisma.payment.findUnique({
       where: {
@@ -133,12 +160,24 @@ export const paystackWebhookController = async (req, res) => {
     });
 
     if (!payment) {
-      console.error("Payment not found for reference:", reference);
+      console.error("Payment not found for Paystack reference:", reference);
+
+      // Acknowledge unknown references to prevent unnecessary retries
       return res.sendStatus(200);
     }
 
     // Verify transaction directly with Paystack
-    await verifyPaymentService(payment.id, payment.booking.userId);
+    const verificationResult = await verifyPaymentService(
+      payment.id,
+      payment.booking.userId,
+    );
+
+    // Log payments requiring manual refund
+    if (verificationResult.requiresManualRefund) {
+      console.error(
+        `MANUAL REFUND REQUIRED: Payment ${payment.id}, Booking ${payment.bookingId}`,
+      );
+    }
 
     return res.sendStatus(200);
   } catch (error) {

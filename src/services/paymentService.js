@@ -2,60 +2,8 @@ import prisma from "../config/database.js";
 import AppError from "../utils/AppError.js";
 import crypto from "node:crypto";
 
+// Create payment
 export const createPayment = async (bookingId, userId, paymentMethod) => {
-  const booking = await prisma.booking.findUnique({
-    where: { id: bookingId },
-    include: {
-      user: true,
-      payments: true,
-    },
-  });
-
-  if (!booking) {
-    throw new AppError("Booking not found", 404);
-  }
-
-  if (booking.userId !== userId) {
-    throw new AppError("Unauthorized payment request", 403);
-  }
-
-  if (!["PENDING", "CONFIRMED"].includes(booking.status)) {
-    throw new AppError("Payment cannot be made for this booking", 400);
-  }
-
-  // Prevent duplicate successful payments
-  if (booking.payments.some((p) => p.status === "SUCCESSFUL")) {
-    throw new AppError("This booking has already been paid for", 400);
-  }
-
-  // Expire pending payments older than 30 minutes
-  const expirationTime = new Date(Date.now() - 30 * 60 * 1000);
-
-  await prisma.payment.updateMany({
-    where: {
-      bookingId,
-      status: "PENDING",
-      createdAt: {
-        lt: expirationTime,
-      },
-    },
-    data: {
-      status: "FAILED",
-    },
-  });
-
-  // Check whether a pending payment already exists
-  const pendingPayment = booking.payments.find(
-    (payment) => payment.status === "PENDING",
-  );
-
-  if (pendingPayment) {
-    throw new AppError(
-      "A payment is already pending for this booking. Please verify the existing payment first.",
-      409,
-    );
-  }
-
   if (!["CARD", "BANK_TRANSFER"].includes(paymentMethod)) {
     throw new AppError(
       "Online payment currently supports CARD and BANK_TRANSFER only",
@@ -67,30 +15,110 @@ export const createPayment = async (bookingId, userId, paymentMethod) => {
     throw new AppError("Payment provider is not configured", 500);
   }
 
-  // Convert naira to kobo
+  // Lock booking and safely create payment record
+  const { booking, payment } = await prisma.$transaction(
+    async (tx) => {
+      const lockedBookings = await tx.$queryRaw`
+        SELECT id
+        FROM "Booking"
+        WHERE id = ${bookingId}
+        FOR UPDATE
+      `;
+
+      if (lockedBookings.length === 0) {
+        throw new AppError("Booking not found", 404);
+      }
+
+      const booking = await tx.booking.findUnique({
+        where: { id: bookingId },
+        include: { user: true },
+      });
+
+      if (!booking) {
+        throw new AppError("Booking not found", 404);
+      }
+
+      if (booking.userId !== userId) {
+        throw new AppError("Unauthorized payment request", 403);
+      }
+
+      if (!["PENDING", "CONFIRMED"].includes(booking.status)) {
+        throw new AppError("Payment cannot be made for this booking", 400);
+      }
+
+      // Expire pending payments older than 30 minutes
+      const expirationTime = new Date(Date.now() - 30 * 60 * 1000);
+
+      await tx.payment.updateMany({
+        where: {
+          bookingId,
+          status: "PENDING",
+          createdAt: { lt: expirationTime },
+        },
+        data: { status: "FAILED" },
+      });
+
+      // Check for successful payment
+      const successfulPayment = await tx.payment.findFirst({
+        where: {
+          bookingId,
+          status: "SUCCESSFUL",
+        },
+      });
+
+      if (successfulPayment) {
+        throw new AppError("This booking has already been paid for", 400);
+      }
+
+      // Check for an existing pending payment
+      const pendingPayment = await tx.payment.findFirst({
+        where: {
+          bookingId,
+          status: "PENDING",
+        },
+      });
+
+      if (pendingPayment) {
+        throw new AppError(
+          "A payment is already pending for this booking. Please verify the existing payment first.",
+          409,
+        );
+      }
+
+      // Validate payment amount
+      const amountInKobo = Number(booking.totalAmount) * 100;
+
+      if (!Number.isSafeInteger(amountInKobo) || amountInKobo <= 0) {
+        throw new AppError("Invalid payment amount", 400);
+      }
+
+      // Generate unique transaction reference
+      const reference = `PAY-${crypto.randomUUID()}`;
+
+      // Create pending payment
+      const payment = await tx.payment.create({
+        data: {
+          amount: booking.totalAmount,
+          currency: booking.currency,
+          paymentMethod,
+          bookingId,
+          status: "PENDING",
+          transactionReference: reference,
+        },
+      });
+
+      return { booking, payment };
+    },
+    {
+      maxWait: 5000,
+      timeout: 10000,
+    },
+  );
+
   const amountInKobo = Number(booking.totalAmount) * 100;
 
-  if (!Number.isSafeInteger(amountInKobo) || amountInKobo <= 0) {
-    throw new AppError("Invalid payment amount", 400);
-  }
-
-  // Generate a unique transaction reference
-  const reference = `PAY-${crypto.randomUUID()}`;
-
-  // Create pending payment record
-  const payment = await prisma.payment.create({
-    data: {
-      amount: booking.totalAmount,
-      currency: booking.currency,
-      paymentMethod,
-      bookingId,
-      status: "PENDING",
-      transactionReference: reference,
-    },
-  });
-
   try {
-    // Initialize transaction with Paystack
+    // Initialize Paystack transaction
     const response = await fetch(
       "https://api.paystack.co/transaction/initialize",
       {
@@ -103,7 +131,7 @@ export const createPayment = async (bookingId, userId, paymentMethod) => {
           email: booking.user.email,
           amount: amountInKobo,
           currency: booking.currency,
-          reference,
+          reference: payment.transactionReference,
           channels:
             paymentMethod === "CARD" ? ["card"] : ["bank", "bank_transfer"],
         }),
@@ -123,9 +151,14 @@ export const createPayment = async (bookingId, userId, paymentMethod) => {
       reference: result.data.reference,
     };
   } catch (error) {
-    await prisma.payment.update({
-      where: { id: payment.id },
-      data: { status: "FAILED" },
+    await prisma.payment.updateMany({
+      where: {
+        id: payment.id,
+        status: "PENDING",
+      },
+      data: {
+        status: "FAILED",
+      },
     });
 
     console.error("Paystack initialization error:", error.message);
@@ -193,11 +226,17 @@ export const verifyPayment = async (paymentId, userId) => {
     throw new AppError("You are not authorized to verify this payment", 403);
   }
 
+  // Return consistent response if payment is already successful
   if (payment.status === "SUCCESSFUL") {
-    return payment;
+    return {
+      payment,
+      requiresManualRefund: ["CANCELLED", "REJECTED", "EXPIRED"].includes(
+        payment.booking.status,
+      ),
+    };
   }
 
-  if (payment.status !== "PENDING" && payment.status !== "FAILED") {
+  if (!["PENDING", "FAILED"].includes(payment.status)) {
     throw new AppError("This payment cannot be verified", 400);
   }
 
@@ -211,7 +250,9 @@ export const verifyPayment = async (paymentId, userId) => {
 
   // Ask Paystack to verify the transaction
   const response = await fetch(
-    `https://api.paystack.co/transaction/verify/${encodeURIComponent(payment.transactionReference)}`,
+    `https://api.paystack.co/transaction/verify/${encodeURIComponent(
+      payment.transactionReference,
+    )}`,
     {
       method: "GET",
       headers: {
@@ -221,38 +262,42 @@ export const verifyPayment = async (paymentId, userId) => {
     },
   );
 
-  const result = await response.json();
+  const paystackResult = await response.json();
 
-  if (!response.ok || !result.status) {
+  if (!response.ok || !paystackResult.status) {
     throw new AppError("Unable to verify payment with Paystack", 502);
   }
 
-  const transaction = result.data;
+  const transaction = paystackResult.data;
+
   // Confirm transaction reference
   if (transaction.reference !== payment.transactionReference) {
     throw new AppError("Transaction reference does not match", 400);
   }
 
   // Confirm transaction amount
-  if (Number(transaction.amount) !== Number(payment.amount) * 100) {
-    throw new AppError("Transaction amount does not match", 400);
+  const expectedAmount = Number(payment.amount) * 100;
+
+  if (
+    !Number.isSafeInteger(expectedAmount) ||
+    Number(transaction.amount) !== expectedAmount
+  ) {
+    throw new AppError("Payment amount does not match", 400);
   }
 
   // Confirm transaction currency
   if (transaction.currency !== payment.currency) {
-    throw new AppError("Transaction currency does not match", 400);
-  }
-
-  // Confirm transaction reference
-  if (transaction.reference !== payment.transactionReference) {
-    throw new AppError("Transaction reference mismatch", 400);
+    throw new AppError("Payment currency does not match", 400);
   }
 
   // Handle unsuccessful transactions
   if (["failed", "abandoned"].includes(transaction.status)) {
-    await prisma.payment.update({
+    await prisma.payment.updateMany({
       where: {
         id: paymentId,
+        status: {
+          in: ["PENDING", "FAILED"],
+        },
       },
       data: {
         status: "FAILED",
@@ -272,28 +317,28 @@ export const verifyPayment = async (paymentId, userId) => {
     throw new AppError("Payment has not been completed successfully", 400);
   }
 
-  // Confirm transaction amount
-  const expectedAmount = Number(payment.amount) * 100;
-
-  if (transaction.amount !== expectedAmount) {
-    throw new AppError("Payment amount mismatch", 400);
-  }
-
-  // Confirm currency
-  if (transaction.currency !== payment.currency) {
-    throw new AppError("Payment currency mismatch", 400);
-  }
-
   // Update payment after successful verification
-  const updatedPayment = await prisma.$transaction(
+  const verificationResult = await prisma.$transaction(
     async (tx) => {
-      // Lock the payment record
+      // Lock the booking record first
+      const lockedBookings = await tx.$queryRaw`
+  SELECT id
+  FROM "Booking"
+  WHERE id = ${payment.bookingId}
+  FOR UPDATE
+`;
+
+      if (lockedBookings.length === 0) {
+        throw new AppError("Booking not found", 404);
+      }
+
+      // Lock the payment record second
       const lockedPayments = await tx.$queryRaw`
-      SELECT id
-      FROM "Payment"
-      WHERE id = ${paymentId}
-      FOR UPDATE
-    `;
+  SELECT id
+  FROM "Payment"
+  WHERE id = ${paymentId}
+  FOR UPDATE
+`;
 
       if (lockedPayments.length === 0) {
         throw new AppError("Payment not found", 404);
@@ -306,19 +351,85 @@ export const verifyPayment = async (paymentId, userId) => {
         },
       });
 
-      // Another request may already have completed payment
-      if (currentPayment.status === "SUCCESSFUL") {
-        return currentPayment;
+      if (!currentPayment) {
+        throw new AppError("Payment not found", 404);
       }
 
-      if (
-        currentPayment.status !== "PENDING" &&
-        currentPayment.status !== "FAILED"
-      ) {
+      // Handle duplicate verification
+      if (currentPayment.status === "SUCCESSFUL") {
+        const currentBooking = await tx.booking.findUnique({
+          where: {
+            id: payment.bookingId,
+          },
+        });
+
+        // Check whether another payment has already succeeded
+        const anotherSuccessfulPayment = await tx.payment.findFirst({
+          where: {
+            bookingId: payment.bookingId,
+            status: "SUCCESSFUL",
+            id: {
+              not: paymentId,
+            },
+          },
+        });
+
+        if (anotherSuccessfulPayment) {
+          // Record this payment as successful because Paystack collected the money
+          const paymentUpdate = await tx.payment.updateMany({
+            where: {
+              id: paymentId,
+              status: currentPayment.status,
+            },
+            data: {
+              status: "SUCCESSFUL",
+              paidAt: new Date(),
+            },
+          });
+
+          if (paymentUpdate.count !== 1) {
+            throw new AppError(
+              "Payment could not be updated. Please try again.",
+              409,
+            );
+          }
+
+          const updatedPayment = await tx.payment.findUnique({
+            where: {
+              id: paymentId,
+            },
+          });
+
+          return {
+            payment: updatedPayment,
+            requiresManualRefund: true,
+          };
+        }
+
+        return {
+          payment: currentPayment,
+          requiresManualRefund: ["CANCELLED", "REJECTED", "EXPIRED"].includes(
+            currentBooking.status,
+          ),
+        };
+      }
+
+      if (!["PENDING", "FAILED"].includes(currentPayment.status)) {
         throw new AppError("This payment can no longer be verified", 400);
       }
 
-      // Update payment conditionally
+      // Get the latest booking status
+      const currentBooking = await tx.booking.findUnique({
+        where: {
+          id: payment.bookingId,
+        },
+      });
+
+      if (!currentBooking) {
+        throw new AppError("Booking not found", 404);
+      }
+
+      // Record the successful payment
       const paymentUpdate = await tx.payment.updateMany({
         where: {
           id: paymentId,
@@ -337,22 +448,36 @@ export const verifyPayment = async (paymentId, userId) => {
         );
       }
 
-      // Confirm the booking
-      await tx.booking.update({
-        where: {
-          id: payment.bookingId,
-        },
-        data: {
-          status: "CONFIRMED",
-        },
-      });
+      // Only confirm bookings that are still eligible
+      if (["PENDING", "CONFIRMED"].includes(currentBooking.status)) {
+        await tx.booking.update({
+          where: {
+            id: payment.bookingId,
+          },
+          data: {
+            status: "CONFIRMED",
+          },
+        });
+      }
 
-      // Return updated payment
-      return tx.payment.findUnique({
+      // Get the updated payment
+      const updatedPayment = await tx.payment.findUnique({
         where: {
           id: paymentId,
         },
       });
+
+      // Check whether manual refund processing is required
+      const requiresManualRefund = [
+        "CANCELLED",
+        "REJECTED",
+        "EXPIRED",
+      ].includes(currentBooking.status);
+
+      return {
+        payment: updatedPayment,
+        requiresManualRefund,
+      };
     },
     {
       maxWait: 5000,
@@ -361,7 +486,14 @@ export const verifyPayment = async (paymentId, userId) => {
     },
   );
 
-  return updatedPayment;
+  // Log payments that require manual refund processing
+  if (verificationResult.requiresManualRefund) {
+    console.error(
+      `MANUAL REFUND REQUIRED: Successful payment ${paymentId} belongs to booking ${verificationResult.payment.bookingId}, which is cancelled, rejected or expired.`,
+    );
+  }
+
+  return verificationResult;
 };
 
 // Get all payments belonging to a customer

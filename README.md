@@ -810,6 +810,7 @@ The booking system supports the following statuses:
 | PENDING   | Booking created but not yet confirmed                      |
 | CONFIRMED | Booking successfully confirmed                             |
 | REJECTED  | Booking rejected by an authorized manager or administrator |
+| EXPIRED   | Booking expires when no payment is made                    |
 | CANCELLED | Booking cancelled                                          |
 | COMPLETED | Customer's stay has been completed                         |
 
@@ -818,6 +819,16 @@ A booking can only be reviewed after it reaches the `COMPLETED` status.
 Managers or administrators can manually complete eligible bookings through the booking completion endpoint.
 
 The application also includes an automated booking completion job.
+
+### Booking Expiration
+
+- Newly created bookings start with `PENDING` status.
+- Customers have 30 minutes to complete payment.
+- A scheduled background job checks for expired bookings every minute.
+- Unpaid pending bookings are automatically marked as `EXPIRED`.
+- Expired bookings no longer block room availability.
+- Expired bookings cannot receive new payment initializations.
+- If an already-initialized payment succeeds after a booking expires, the booking remains `EXPIRED` and requires manual refund processing.
 
 ---
 

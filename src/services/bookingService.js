@@ -1,7 +1,7 @@
 import prisma from "../config/database.js";
 import AppError from "../utils/AppError.js";
 
-// check room availability
+// Check room availability
 export const checkRoomAvailability = async ({
   roomId,
   checkIn,
@@ -10,7 +10,9 @@ export const checkRoomAvailability = async ({
 }) => {
   // Find the room
   const room = await prisma.room.findUnique({
-    where: { id: roomId },
+    where: {
+      id: roomId,
+    },
     include: {
       hotel: {
         select: {
@@ -35,15 +37,19 @@ export const checkRoomAvailability = async ({
   // Check guest capacity
   if (guests > room.capacity) {
     throw new AppError(
-      `This room can accomodate a maximum of ${room.capacity} guests`,
+      `This room can accommodate a maximum of ${room.capacity} guests`,
       400,
     );
   }
 
-  // Check date validity
-  const now = new Date();
+  // Validate booking dates
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
 
-  if (checkIn < now) {
+  const normalizedCheckIn = new Date(checkIn);
+  normalizedCheckIn.setUTCHours(0, 0, 0, 0);
+
+  if (normalizedCheckIn < today) {
     throw new AppError("Check-in date cannot be in the past", 400);
   }
 
@@ -252,6 +258,7 @@ export const createBooking = async (bookingData, userId) => {
               numberOfGuests: bookingData.guests,
               totalAmount,
               currency: "NGN",
+              expiresAt: new Date(Date.now() + 30 * 60 * 1000),
               userId,
               roomId: bookingData.roomId,
             },
@@ -372,56 +379,83 @@ export const getBookingById = async (bookingId, userId, userRole) => {
 
 // Cancel a booking
 export const cancelBooking = async (bookingId, userId, userRole) => {
-  const booking = await prisma.booking.findUnique({
-    where: {
-      id: bookingId,
-    },
-    include: {
-      payments: true,
-    },
-  });
+  const updatedBooking = await prisma.$transaction(
+    async (tx) => {
+      // Lock the booking record first
+      const lockedBookings = await tx.$queryRaw`
+        SELECT id
+        FROM "Booking"
+        WHERE id = ${bookingId}
+        FOR UPDATE
+      `;
 
-  const successfulPayment = booking.payments.some(
-    (payment) => payment.status === "SUCCESSFUL",
+      if (lockedBookings.length === 0) {
+        throw new AppError("Booking not found", 404);
+      }
+
+      // Get the latest booking and payment information
+      const booking = await tx.booking.findUnique({
+        where: {
+          id: bookingId,
+        },
+        include: {
+          payments: true,
+        },
+      });
+
+      if (!booking) {
+        throw new AppError("Booking not found", 404);
+      }
+
+      // Customers can only cancel their own bookings
+      if (userRole === "CUSTOMER" && booking.userId !== userId) {
+        throw new AppError(
+          "You are not authorized to cancel this booking",
+          403,
+        );
+      }
+
+      // Only pending or confirmed bookings can be cancelled
+      if (!["PENDING", "CONFIRMED"].includes(booking.status)) {
+        throw new AppError("This booking cannot be cancelled", 400);
+      }
+
+      // Check for successful payments
+      const successfulPayment = booking.payments.some(
+        (payment) => payment.status === "SUCCESSFUL",
+      );
+
+      if (successfulPayment) {
+        throw new AppError(
+          "This booking has been paid for. Cancellation requires refund processing.",
+          400,
+        );
+      }
+
+      // Prevent cancellation on or after check-in
+      if (new Date(booking.checkIn) <= new Date()) {
+        throw new AppError(
+          "Bookings cannot be cancelled on or after the check-in date",
+          400,
+        );
+      }
+
+      // Update booking status
+      return await tx.booking.update({
+        where: {
+          id: bookingId,
+        },
+        data: {
+          status: "CANCELLED",
+        },
+      });
+    },
+    {
+      maxWait: 5000,
+      timeout: 10000,
+      isolationLevel: "Serializable",
+    },
   );
-
-  if (successfulPayment) {
-    throw new AppError(
-      "This booking has been paid for. Cancellation requires refund processing.",
-      400,
-    );
-  }
-
-  if (!booking) {
-    throw new AppError("Booking not found", 404);
-  }
-
-  // Customers can only cancel their own bookings
-  if (userRole === "CUSTOMER" && booking.userId !== userId) {
-    throw new AppError("You are not authorized to cancel this booking", 403);
-  }
-
-  // Only pending or confirmed bookings can be cancelled
-  if (!["PENDING", "CONFIRMED"].includes(booking.status)) {
-    throw new AppError("This booking cannot be cancelled", 400);
-  }
-
-  if (new Date(booking.checkIn) <= new Date()) {
-    throw new AppError(
-      "Bookings cannot be cancelled on or after the check-in date",
-      400,
-    );
-  }
-
-  // Update booking status
-  const updatedBooking = await prisma.booking.update({
-    where: {
-      id: bookingId,
-    },
-    data: {
-      status: "CANCELLED",
-    },
-  });
 
   return updatedBooking;
 };

@@ -137,6 +137,7 @@ export const BookingScalarFieldEnum = {
   totalAmount: 'totalAmount',
   currency: 'currency',
   status: 'status',
+  expiresAt: 'expiresAt',
   userId: 'userId',
   roomId: 'roomId',
   createdAt: 'createdAt',

@@ -12,7 +12,7 @@ import validate from "../middleware/validateMiddleware.js";
 import {
   createRoomSchema,
   updateRoomSchema,
-} from "../validator/roomValidator.js";
+} from "../validators/roomValidator.js";
 
 const router = express.Router();
 

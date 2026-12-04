@@ -10,7 +10,7 @@ import {
   getManagerBookings,
   rejectBooking,
 } from "../controllers/bookingController.js";
-import { createBookingSchema } from "../validator/bookingValidator.js";
+import { createBookingSchema } from "../validators/bookingValidator.js";
 import validate from "../middleware/validateMiddleware.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import authorizeRoles from "../middleware/authorizeRoles.js";
@@ -253,7 +253,7 @@ router.patch("/:bookingId/cancel", authMiddleware, cancelBooking);
  *         name: status
  *         schema:
  *           type: string
- *           enum: [PENDING, CONFIRMED, CANCELLED, COMPLETED, REJECTED]
+ *           enum: [PENDING, CONFIRMED, CANCELLED, COMPLETED, REJECTED, EXPIRED]
  *     responses:
  *       200:
  *         description: Manager bookings retrieved successfully

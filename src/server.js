@@ -3,6 +3,7 @@ import app from "./app.js";
 import prisma from "./config/database.js";
 import bookingCompletionJob from "./jobs/bookingCompletionJob.js";
 import env from "./config/env.js";
+import bookingExpirationJob from "./jobs/bookingExpirationJob.js";
 
 const PORT = env.PORT;
 
@@ -10,6 +11,7 @@ const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 
   bookingCompletionJob();
+  bookingExpirationJob();
 });
 
 // Graceful shutdown
