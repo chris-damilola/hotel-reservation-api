@@ -45,14 +45,12 @@ app.use(
 
 //cors config
 // CORS configuration
-const allowedOrigins =
-  process.env.NODE_ENV === "production"
-    ? [process.env.CLIENT_URL]
-    : [
-        process.env.CLIENT_URL,
-        "http://localhost:5000",
-        "http://127.0.0.1:5000",
-      ].filter(Boolean);
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  process.env.API_URL,
+  "http://localhost:5000",
+  "http://127.0.0.1:5000",
+].filter(Boolean);
 
 app.use(
   cors({
