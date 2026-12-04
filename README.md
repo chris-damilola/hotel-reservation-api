@@ -293,7 +293,7 @@ Ensure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/chris-damilola/hotel-reservation-api.git
 ```
 
 Navigate into the project directory:
@@ -1049,5 +1049,3 @@ Hotel Reservation API
 Built with Node.js, Express.js, PostgreSQL, Prisma ORM, and Paystack.
 
 ---
-
-**Project Status:** Core API features implemented. Development testing completed for the major application modules. Production deployment and final production-readiness checks remain to be completed.
