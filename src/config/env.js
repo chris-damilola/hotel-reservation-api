@@ -17,6 +17,7 @@ const envSchema = z.object({
   PAYSTACK_SECRET_KEY: z.string().min(1, "PAYSTACK_SECRET_KEY is required"),
 
   CLIENT_URL: z.string().url().optional(),
+  PAYMENT_CALLBACK_URL: z.string().url().optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

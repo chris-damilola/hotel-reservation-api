@@ -132,6 +132,8 @@ export const createPayment = async (bookingId, userId, paymentMethod) => {
           amount: amountInKobo,
           currency: booking.currency,
           reference: payment.transactionReference,
+          callback_url:
+            process.env.PAYMENT_CALLBACK_URL || "http://localhost:5173/",
           channels:
             paymentMethod === "CARD" ? ["card"] : ["bank", "bank_transfer"],
         }),

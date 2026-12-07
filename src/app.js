@@ -44,32 +44,7 @@ app.use(
 );
 
 //cors config
-// CORS configuration
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  process.env.API_URL,
-  "http://localhost:5000",
-  "http://127.0.0.1:5000",
-].filter(Boolean);
-
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests without an Origin header (e.g. Postman or server-to-server)
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      console.log("Blocked CORS origin:", origin);
-      console.log("Allowed origins:", allowedOrigins);
-
-      return callback(new Error("Not allowed by CORS"));
-    },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization", "x-paystack-signature"],
-    credentials: true,
-  }),
-);
+app.use(cors());
 
 //Rate limiting
 // General API rate limiter
@@ -124,7 +99,7 @@ const passwordLimiter = rateLimit({
 
 // Payment initialization rate limiter
 const paymentLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+  windowMs: 30 * 60 * 1000,
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,
@@ -141,7 +116,7 @@ app.use(limiter);
 app.use("/api/auth/login", loginLimiter);
 app.use("/api/auth/register", registerLimiter);
 app.use("/api/users/change-password", passwordLimiter);
-app.use("/api/payments", paymentLimiter);
+app.post("/api/payments", paymentLimiter);
 
 // Paystack webhook - must receive the raw request body
 app.post(
