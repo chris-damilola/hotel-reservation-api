@@ -8,7 +8,12 @@ import {
 
 // CREATE HOTEL ROOM
 export const createRoom = async (req, res) => {
-  const room = await createRoomService(req.body, req.params.hotelId, req.user);
+  const room = await createRoomService(
+    req.body,
+    req.params.hotelId,
+    req.user,
+    req.files || [],
+  );
 
   return res.status(201).json({
     success: true,
@@ -91,9 +96,10 @@ export const updateRoom = async (req, res) => {
     req.params.hotelId,
     req.body,
     req.user,
+    req.files || [],
   );
 
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     message: "Room updated successfully",
     data: room,

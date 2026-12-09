@@ -9,7 +9,11 @@ import AppError from "../utils/AppError.js";
 
 // CREATE HOTEL
 export const createHotel = async (req, res) => {
-  const hotel = await createHotelService(req.body, req.user.id);
+  const hotel = await createHotelService(
+    req.body,
+    req.user.id,
+    req.files || [],
+  );
 
   return res.status(201).json({
     success: true,
@@ -59,7 +63,12 @@ export const getSingleHotel = async (req, res) => {
 
 // UPDATE HOTEL
 export const updateHotel = async (req, res) => {
-  const hotel = await updateHotelService(req.params.id, req.body, req.user);
+  const hotel = await updateHotelService(
+    req.params.id,
+    req.body,
+    req.user,
+    req.files || [],
+  );
 
   return res.status(200).json({
     success: true,

@@ -9,6 +9,7 @@ import {
 import authMiddleware from "../middleware/authMiddleware.js";
 import authorizeRoles from "../middleware/authorizeRoles.js";
 import validate from "../middleware/validateMiddleware.js";
+import { uploadImages } from "../middleware/uploadMiddleware.js";
 import {
   createHotelSchema,
   updateHotelSchema,
@@ -72,6 +73,7 @@ router.post(
   "/",
   authMiddleware,
   authorizeRoles("MANAGER", "ADMIN"),
+  uploadImages,
   validate(createHotelSchema),
   createHotel,
 );
@@ -186,6 +188,7 @@ router.patch(
   "/:id",
   authMiddleware,
   authorizeRoles("ADMIN", "MANAGER"),
+  uploadImages,
   validate(updateHotelSchema),
   updateHotel,
 );

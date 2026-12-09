@@ -1,16 +1,34 @@
 import prisma from "../config/database.js";
 import AppError from "../utils/AppError.js";
+import cloudinary from "../config/cloudinary.js";
+import { uploadMultipleToCloudinary } from "../utils/cloudinaryUpload.js";
 
 // Create Hotel
-export const createHotel = async (hotelData, managerId) => {
-  const hotel = await prisma.hotel.create({
-    data: {
-      ...hotelData,
-      managerId,
-    },
-  });
+export const createHotel = async (hotelData, managerId, files = []) => {
+  // Upload hotel images to Cloudinary
+  const uploadedImages = await uploadMultipleToCloudinary(files, "hotels");
 
-  return hotel;
+  try {
+    const hotel = await prisma.hotel.create({
+      data: {
+        ...hotelData,
+        images: uploadedImages.map((image) => image.url),
+        imagePublicIds: uploadedImages.map((image) => image.publicId),
+        managerId,
+      },
+    });
+
+    return hotel;
+  } catch (error) {
+    // Delete uploaded images if database creation fails
+    await Promise.allSettled(
+      uploadedImages.map((image) =>
+        cloudinary.uploader.destroy(image.publicId),
+      ),
+    );
+
+    throw error;
+  }
 };
 
 // GET ALL HOTELS
@@ -82,32 +100,61 @@ export const getSingleHotel = async (hotelId) => {
 };
 
 // UPDATE HOTEL
-export const updateHotel = async (hotelId, hotelData, user) => {
-  // find hotel
+export const updateHotel = async (hotelId, hotelData, user, files = []) => {
+  // Find hotel
   const existingHotel = await prisma.hotel.findUnique({
     where: {
       id: hotelId,
     },
   });
 
+  // Prevent more than 5 images per hotel
+  if (existingHotel.images.length + (files?.length || 0) > 5) {
+    throw new AppError("A hotel can have a maximum of 5 images", 400);
+  }
+
   if (!existingHotel) {
     throw new AppError("Hotel not found", 404);
   }
 
-  // check ownership
+  // Check ownership
   if (user.role === "MANAGER" && existingHotel.managerId !== user.id) {
     throw new AppError("You are not authorized to update this hotel", 403);
   }
 
-  // Update the hotel
-  const updatedHotel = await prisma.hotel.update({
-    where: {
-      id: hotelId,
-    },
-    data: hotelData,
-  });
+  // Upload new images
+  const uploadedImages = await uploadMultipleToCloudinary(files, "hotels");
 
-  return updatedHotel;
+  try {
+    // Append new images to existing images
+    const updatedHotel = await prisma.hotel.update({
+      where: {
+        id: hotelId,
+      },
+      data: {
+        ...hotelData,
+        images: [
+          ...existingHotel.images,
+          ...uploadedImages.map((image) => image.url),
+        ],
+        imagePublicIds: [
+          ...existingHotel.imagePublicIds,
+          ...uploadedImages.map((image) => image.publicId),
+        ],
+      },
+    });
+
+    return updatedHotel;
+  } catch (error) {
+    // Clean up newly uploaded images if database update fails
+    await Promise.allSettled(
+      uploadedImages.map((image) =>
+        cloudinary.uploader.destroy(image.publicId),
+      ),
+    );
+
+    throw error;
+  }
 };
 
 // DELETE HOTEL

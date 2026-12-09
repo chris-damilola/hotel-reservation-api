@@ -75,12 +75,14 @@ export type HotelCountAggregateOutputType = {
   state: number
   country: number
   starRating: number
-  amenities: number
   contactEmail: number
   contactPhone: number
   managerId: number
   createdAt: number
   updatedAt: number
+  amenities: number
+  images: number
+  imagePublicIds: number
   _all: number
 }
 
@@ -134,12 +136,14 @@ export type HotelCountAggregateInputType = {
   state?: true
   country?: true
   starRating?: true
-  amenities?: true
   contactEmail?: true
   contactPhone?: true
   managerId?: true
   createdAt?: true
   updatedAt?: true
+  amenities?: true
+  images?: true
+  imagePublicIds?: true
   _all?: true
 }
 
@@ -238,12 +242,14 @@ export type HotelGroupByOutputType = {
   state: string | null
   country: string
   starRating: number
-  amenities: string[]
   contactEmail: string | null
   contactPhone: string | null
   managerId: string
   createdAt: Date
   updatedAt: Date
+  amenities: string[]
+  images: string[]
+  imagePublicIds: string[]
   _count: HotelCountAggregateOutputType | null
   _avg: HotelAvgAggregateOutputType | null
   _sum: HotelSumAggregateOutputType | null
@@ -278,15 +284,17 @@ export type HotelWhereInput = {
   state?: Prisma.StringNullableFilter<"Hotel"> | string | null
   country?: Prisma.StringFilter<"Hotel"> | string
   starRating?: Prisma.IntFilter<"Hotel"> | number
-  amenities?: Prisma.StringNullableListFilter<"Hotel">
   contactEmail?: Prisma.StringNullableFilter<"Hotel"> | string | null
   contactPhone?: Prisma.StringNullableFilter<"Hotel"> | string | null
   managerId?: Prisma.StringFilter<"Hotel"> | string
   createdAt?: Prisma.DateTimeFilter<"Hotel"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Hotel"> | Date | string
+  amenities?: Prisma.StringNullableListFilter<"Hotel">
+  images?: Prisma.StringNullableListFilter<"Hotel">
+  imagePublicIds?: Prisma.StringNullableListFilter<"Hotel">
   manager?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  rooms?: Prisma.RoomListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
+  rooms?: Prisma.RoomListRelationFilter
 }
 
 export type HotelOrderByWithRelationInput = {
@@ -298,15 +306,17 @@ export type HotelOrderByWithRelationInput = {
   state?: Prisma.SortOrderInput | Prisma.SortOrder
   country?: Prisma.SortOrder
   starRating?: Prisma.SortOrder
-  amenities?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   managerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  amenities?: Prisma.SortOrder
+  images?: Prisma.SortOrder
+  imagePublicIds?: Prisma.SortOrder
   manager?: Prisma.UserOrderByWithRelationInput
-  rooms?: Prisma.RoomOrderByRelationAggregateInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
+  rooms?: Prisma.RoomOrderByRelationAggregateInput
 }
 
 export type HotelWhereUniqueInput = Prisma.AtLeast<{
@@ -321,15 +331,17 @@ export type HotelWhereUniqueInput = Prisma.AtLeast<{
   state?: Prisma.StringNullableFilter<"Hotel"> | string | null
   country?: Prisma.StringFilter<"Hotel"> | string
   starRating?: Prisma.IntFilter<"Hotel"> | number
-  amenities?: Prisma.StringNullableListFilter<"Hotel">
   contactEmail?: Prisma.StringNullableFilter<"Hotel"> | string | null
   contactPhone?: Prisma.StringNullableFilter<"Hotel"> | string | null
   managerId?: Prisma.StringFilter<"Hotel"> | string
   createdAt?: Prisma.DateTimeFilter<"Hotel"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Hotel"> | Date | string
+  amenities?: Prisma.StringNullableListFilter<"Hotel">
+  images?: Prisma.StringNullableListFilter<"Hotel">
+  imagePublicIds?: Prisma.StringNullableListFilter<"Hotel">
   manager?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  rooms?: Prisma.RoomListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
+  rooms?: Prisma.RoomListRelationFilter
 }, "id">
 
 export type HotelOrderByWithAggregationInput = {
@@ -341,12 +353,14 @@ export type HotelOrderByWithAggregationInput = {
   state?: Prisma.SortOrderInput | Prisma.SortOrder
   country?: Prisma.SortOrder
   starRating?: Prisma.SortOrder
-  amenities?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   managerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  amenities?: Prisma.SortOrder
+  images?: Prisma.SortOrder
+  imagePublicIds?: Prisma.SortOrder
   _count?: Prisma.HotelCountOrderByAggregateInput
   _avg?: Prisma.HotelAvgOrderByAggregateInput
   _max?: Prisma.HotelMaxOrderByAggregateInput
@@ -366,12 +380,14 @@ export type HotelScalarWhereWithAggregatesInput = {
   state?: Prisma.StringNullableWithAggregatesFilter<"Hotel"> | string | null
   country?: Prisma.StringWithAggregatesFilter<"Hotel"> | string
   starRating?: Prisma.IntWithAggregatesFilter<"Hotel"> | number
-  amenities?: Prisma.StringNullableListFilter<"Hotel">
   contactEmail?: Prisma.StringNullableWithAggregatesFilter<"Hotel"> | string | null
   contactPhone?: Prisma.StringNullableWithAggregatesFilter<"Hotel"> | string | null
   managerId?: Prisma.StringWithAggregatesFilter<"Hotel"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Hotel"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Hotel"> | Date | string
+  amenities?: Prisma.StringNullableListFilter<"Hotel">
+  images?: Prisma.StringNullableListFilter<"Hotel">
+  imagePublicIds?: Prisma.StringNullableListFilter<"Hotel">
 }
 
 export type HotelCreateInput = {
@@ -383,14 +399,16 @@ export type HotelCreateInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
   manager: Prisma.UserCreateNestedOneWithoutManagedHotelsInput
-  rooms?: Prisma.RoomCreateNestedManyWithoutHotelInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutHotelInput
+  rooms?: Prisma.RoomCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateInput = {
@@ -402,14 +420,16 @@ export type HotelUncheckedCreateInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   managerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutHotelInput
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutHotelInput
+  rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUpdateInput = {
@@ -421,14 +441,16 @@ export type HotelUpdateInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
   manager?: Prisma.UserUpdateOneRequiredWithoutManagedHotelsNestedInput
-  rooms?: Prisma.RoomUpdateManyWithoutHotelNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutHotelNestedInput
+  rooms?: Prisma.RoomUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateInput = {
@@ -440,14 +462,16 @@ export type HotelUncheckedUpdateInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  rooms?: Prisma.RoomUncheckedUpdateManyWithoutHotelNestedInput
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutHotelNestedInput
+  rooms?: Prisma.RoomUncheckedUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelCreateManyInput = {
@@ -459,12 +483,14 @@ export type HotelCreateManyInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   managerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
 }
 
 export type HotelUpdateManyMutationInput = {
@@ -476,11 +502,13 @@ export type HotelUpdateManyMutationInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
 }
 
 export type HotelUncheckedUpdateManyInput = {
@@ -492,12 +520,14 @@ export type HotelUncheckedUpdateManyInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
 }
 
 export type HotelListRelationFilter = {
@@ -527,12 +557,14 @@ export type HotelCountOrderByAggregateInput = {
   state?: Prisma.SortOrder
   country?: Prisma.SortOrder
   starRating?: Prisma.SortOrder
-  amenities?: Prisma.SortOrder
   contactEmail?: Prisma.SortOrder
   contactPhone?: Prisma.SortOrder
   managerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  amenities?: Prisma.SortOrder
+  images?: Prisma.SortOrder
+  imagePublicIds?: Prisma.SortOrder
 }
 
 export type HotelAvgOrderByAggregateInput = {
@@ -626,7 +658,25 @@ export type HotelCreateamenitiesInput = {
   set: string[]
 }
 
+export type HotelCreateimagesInput = {
+  set: string[]
+}
+
+export type HotelCreateimagePublicIdsInput = {
+  set: string[]
+}
+
 export type HotelUpdateamenitiesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type HotelUpdateimagesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type HotelUpdateimagePublicIdsInput = {
   set?: string[]
   push?: string | string[]
 }
@@ -668,13 +718,15 @@ export type HotelCreateWithoutManagerInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  rooms?: Prisma.RoomCreateNestedManyWithoutHotelInput
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
   reviews?: Prisma.ReviewCreateNestedManyWithoutHotelInput
+  rooms?: Prisma.RoomCreateNestedManyWithoutHotelInput
 }
 
 export type HotelUncheckedCreateWithoutManagerInput = {
@@ -686,13 +738,15 @@ export type HotelUncheckedCreateWithoutManagerInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutHotelInput
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutHotelInput
+  rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutHotelInput
 }
 
 export type HotelCreateOrConnectWithoutManagerInput = {
@@ -733,12 +787,14 @@ export type HotelScalarWhereInput = {
   state?: Prisma.StringNullableFilter<"Hotel"> | string | null
   country?: Prisma.StringFilter<"Hotel"> | string
   starRating?: Prisma.IntFilter<"Hotel"> | number
-  amenities?: Prisma.StringNullableListFilter<"Hotel">
   contactEmail?: Prisma.StringNullableFilter<"Hotel"> | string | null
   contactPhone?: Prisma.StringNullableFilter<"Hotel"> | string | null
   managerId?: Prisma.StringFilter<"Hotel"> | string
   createdAt?: Prisma.DateTimeFilter<"Hotel"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Hotel"> | Date | string
+  amenities?: Prisma.StringNullableListFilter<"Hotel">
+  images?: Prisma.StringNullableListFilter<"Hotel">
+  imagePublicIds?: Prisma.StringNullableListFilter<"Hotel">
 }
 
 export type HotelCreateWithoutRoomsInput = {
@@ -750,11 +806,13 @@ export type HotelCreateWithoutRoomsInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
   manager: Prisma.UserCreateNestedOneWithoutManagedHotelsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutHotelInput
 }
@@ -768,12 +826,14 @@ export type HotelUncheckedCreateWithoutRoomsInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   managerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutHotelInput
 }
 
@@ -802,11 +862,13 @@ export type HotelUpdateWithoutRoomsInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
   manager?: Prisma.UserUpdateOneRequiredWithoutManagedHotelsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutHotelNestedInput
 }
@@ -820,12 +882,14 @@ export type HotelUncheckedUpdateWithoutRoomsInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutHotelNestedInput
 }
 
@@ -838,11 +902,13 @@ export type HotelCreateWithoutReviewsInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
   manager: Prisma.UserCreateNestedOneWithoutManagedHotelsInput
   rooms?: Prisma.RoomCreateNestedManyWithoutHotelInput
 }
@@ -856,12 +922,14 @@ export type HotelUncheckedCreateWithoutReviewsInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   managerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
   rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutHotelInput
 }
 
@@ -890,11 +958,13 @@ export type HotelUpdateWithoutReviewsInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
   manager?: Prisma.UserUpdateOneRequiredWithoutManagedHotelsNestedInput
   rooms?: Prisma.RoomUpdateManyWithoutHotelNestedInput
 }
@@ -908,12 +978,14 @@ export type HotelUncheckedUpdateWithoutReviewsInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   managerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
   rooms?: Prisma.RoomUncheckedUpdateManyWithoutHotelNestedInput
 }
 
@@ -926,11 +998,13 @@ export type HotelCreateManyManagerInput = {
   state?: string | null
   country: string
   starRating?: number
-  amenities?: Prisma.HotelCreateamenitiesInput | string[]
   contactEmail?: string | null
   contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  amenities?: Prisma.HotelCreateamenitiesInput | string[]
+  images?: Prisma.HotelCreateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelCreateimagePublicIdsInput | string[]
 }
 
 export type HotelUpdateWithoutManagerInput = {
@@ -942,13 +1016,15 @@ export type HotelUpdateWithoutManagerInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  rooms?: Prisma.RoomUpdateManyWithoutHotelNestedInput
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
   reviews?: Prisma.ReviewUpdateManyWithoutHotelNestedInput
+  rooms?: Prisma.RoomUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateWithoutManagerInput = {
@@ -960,13 +1036,15 @@ export type HotelUncheckedUpdateWithoutManagerInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  rooms?: Prisma.RoomUncheckedUpdateManyWithoutHotelNestedInput
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutHotelNestedInput
+  rooms?: Prisma.RoomUncheckedUpdateManyWithoutHotelNestedInput
 }
 
 export type HotelUncheckedUpdateManyWithoutManagerInput = {
@@ -978,11 +1056,13 @@ export type HotelUncheckedUpdateManyWithoutManagerInput = {
   state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   country?: Prisma.StringFieldUpdateOperationsInput | string
   starRating?: Prisma.IntFieldUpdateOperationsInput | number
-  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  amenities?: Prisma.HotelUpdateamenitiesInput | string[]
+  images?: Prisma.HotelUpdateimagesInput | string[]
+  imagePublicIds?: Prisma.HotelUpdateimagePublicIdsInput | string[]
 }
 
 
@@ -991,13 +1071,13 @@ export type HotelUncheckedUpdateManyWithoutManagerInput = {
  */
 
 export type HotelCountOutputType = {
-  rooms: number
   reviews: number
+  rooms: number
 }
 
 export type HotelCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  rooms?: boolean | HotelCountOutputTypeCountRoomsArgs
   reviews?: boolean | HotelCountOutputTypeCountReviewsArgs
+  rooms?: boolean | HotelCountOutputTypeCountRoomsArgs
 }
 
 /**
@@ -1013,15 +1093,15 @@ export type HotelCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
 /**
  * HotelCountOutputType without action
  */
-export type HotelCountOutputTypeCountRoomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.RoomWhereInput
+export type HotelCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewWhereInput
 }
 
 /**
  * HotelCountOutputType without action
  */
-export type HotelCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ReviewWhereInput
+export type HotelCountOutputTypeCountRoomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RoomWhereInput
 }
 
 
@@ -1034,15 +1114,17 @@ export type HotelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   state?: boolean
   country?: boolean
   starRating?: boolean
-  amenities?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
   managerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  amenities?: boolean
+  images?: boolean
+  imagePublicIds?: boolean
   manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  rooms?: boolean | Prisma.Hotel$roomsArgs<ExtArgs>
   reviews?: boolean | Prisma.Hotel$reviewsArgs<ExtArgs>
+  rooms?: boolean | Prisma.Hotel$roomsArgs<ExtArgs>
   _count?: boolean | Prisma.HotelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hotel"]>
 
@@ -1055,12 +1137,14 @@ export type HotelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   state?: boolean
   country?: boolean
   starRating?: boolean
-  amenities?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
   managerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  amenities?: boolean
+  images?: boolean
+  imagePublicIds?: boolean
   manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hotel"]>
 
@@ -1073,12 +1157,14 @@ export type HotelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   state?: boolean
   country?: boolean
   starRating?: boolean
-  amenities?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
   managerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  amenities?: boolean
+  images?: boolean
+  imagePublicIds?: boolean
   manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["hotel"]>
 
@@ -1091,19 +1177,21 @@ export type HotelSelectScalar = {
   state?: boolean
   country?: boolean
   starRating?: boolean
-  amenities?: boolean
   contactEmail?: boolean
   contactPhone?: boolean
   managerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  amenities?: boolean
+  images?: boolean
+  imagePublicIds?: boolean
 }
 
-export type HotelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "address" | "city" | "state" | "country" | "starRating" | "amenities" | "contactEmail" | "contactPhone" | "managerId" | "createdAt" | "updatedAt", ExtArgs["result"]["hotel"]>
+export type HotelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "address" | "city" | "state" | "country" | "starRating" | "contactEmail" | "contactPhone" | "managerId" | "createdAt" | "updatedAt" | "amenities" | "images" | "imagePublicIds", ExtArgs["result"]["hotel"]>
 export type HotelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  rooms?: boolean | Prisma.Hotel$roomsArgs<ExtArgs>
   reviews?: boolean | Prisma.Hotel$reviewsArgs<ExtArgs>
+  rooms?: boolean | Prisma.Hotel$roomsArgs<ExtArgs>
   _count?: boolean | Prisma.HotelCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type HotelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1117,8 +1205,8 @@ export type $HotelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Hotel"
   objects: {
     manager: Prisma.$UserPayload<ExtArgs>
-    rooms: Prisma.$RoomPayload<ExtArgs>[]
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
+    rooms: Prisma.$RoomPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1129,12 +1217,14 @@ export type $HotelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     state: string | null
     country: string
     starRating: number
-    amenities: string[]
     contactEmail: string | null
     contactPhone: string | null
     managerId: string
     createdAt: Date
     updatedAt: Date
+    amenities: string[]
+    images: string[]
+    imagePublicIds: string[]
   }, ExtArgs["result"]["hotel"]>
   composites: {}
 }
@@ -1530,8 +1620,8 @@ readonly fields: HotelFieldRefs;
 export interface Prisma__HotelClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   manager<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  rooms<T extends Prisma.Hotel$roomsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Hotel$roomsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviews<T extends Prisma.Hotel$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Hotel$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rooms<T extends Prisma.Hotel$roomsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Hotel$roomsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1569,12 +1659,14 @@ export interface HotelFieldRefs {
   readonly state: Prisma.FieldRef<"Hotel", 'String'>
   readonly country: Prisma.FieldRef<"Hotel", 'String'>
   readonly starRating: Prisma.FieldRef<"Hotel", 'Int'>
-  readonly amenities: Prisma.FieldRef<"Hotel", 'String[]'>
   readonly contactEmail: Prisma.FieldRef<"Hotel", 'String'>
   readonly contactPhone: Prisma.FieldRef<"Hotel", 'String'>
   readonly managerId: Prisma.FieldRef<"Hotel", 'String'>
   readonly createdAt: Prisma.FieldRef<"Hotel", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Hotel", 'DateTime'>
+  readonly amenities: Prisma.FieldRef<"Hotel", 'String[]'>
+  readonly images: Prisma.FieldRef<"Hotel", 'String[]'>
+  readonly imagePublicIds: Prisma.FieldRef<"Hotel", 'String[]'>
 }
     
 
@@ -1976,30 +2068,6 @@ export type HotelDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
- * Hotel.rooms
- */
-export type Hotel$roomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Room
-   */
-  select?: Prisma.RoomSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Room
-   */
-  omit?: Prisma.RoomOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.RoomInclude<ExtArgs> | null
-  where?: Prisma.RoomWhereInput
-  orderBy?: Prisma.RoomOrderByWithRelationInput | Prisma.RoomOrderByWithRelationInput[]
-  cursor?: Prisma.RoomWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.RoomScalarFieldEnum | Prisma.RoomScalarFieldEnum[]
-}
-
-/**
  * Hotel.reviews
  */
 export type Hotel$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2021,6 +2089,30 @@ export type Hotel$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * Hotel.rooms
+ */
+export type Hotel$roomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Room
+   */
+  select?: Prisma.RoomSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Room
+   */
+  omit?: Prisma.RoomOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RoomInclude<ExtArgs> | null
+  where?: Prisma.RoomWhereInput
+  orderBy?: Prisma.RoomOrderByWithRelationInput | Prisma.RoomOrderByWithRelationInput[]
+  cursor?: Prisma.RoomWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RoomScalarFieldEnum | Prisma.RoomScalarFieldEnum[]
 }
 
 /**

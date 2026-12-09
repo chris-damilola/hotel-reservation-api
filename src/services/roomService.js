@@ -1,9 +1,11 @@
 import prisma from "../config/database.js";
 import AppError from "../utils/AppError.js";
+import cloudinary from "../config/cloudinary.js";
+import { uploadMultipleToCloudinary } from "../utils/cloudinaryUpload.js";
 
 // CREATE ROOM
-export const createRoom = async (roomData, hotelId, user) => {
-  // check whether  the hotel exists
+export const createRoom = async (roomData, hotelId, user, files = []) => {
+  // Check whether the hotel exists
   const hotel = await prisma.hotel.findUnique({
     where: {
       id: hotelId,
@@ -14,7 +16,7 @@ export const createRoom = async (roomData, hotelId, user) => {
     throw new AppError("Hotel not found", 404);
   }
 
-  // check hotel ownershipt
+  // Check hotel ownership
   if (user.role === "MANAGER" && hotel.managerId !== user.id) {
     throw new AppError(
       "You are not authorized to add rooms to this hotel",
@@ -22,7 +24,7 @@ export const createRoom = async (roomData, hotelId, user) => {
     );
   }
 
-  // check whether the room number already exists
+  // Check whether the room number already exists
   const existingRoom = await prisma.room.findUnique({
     where: {
       hotelId_roomNumber: {
@@ -36,15 +38,31 @@ export const createRoom = async (roomData, hotelId, user) => {
     throw new AppError("This room number already exists in this hotel", 409);
   }
 
-  // create room
-  const room = await prisma.room.create({
-    data: {
-      ...roomData,
-      hotelId,
-    },
-  });
+  // Upload room images to Cloudinary
+  const uploadedImages = await uploadMultipleToCloudinary(files, "rooms");
 
-  return room;
+  try {
+    // Create room
+    const room = await prisma.room.create({
+      data: {
+        ...roomData,
+        images: uploadedImages.map((image) => image.url),
+        imagePublicIds: uploadedImages.map((image) => image.publicId),
+        hotelId,
+      },
+    });
+
+    return room;
+  } catch (error) {
+    // Clean up uploaded images if database creation fails
+    await Promise.allSettled(
+      uploadedImages.map((image) =>
+        cloudinary.uploader.destroy(image.publicId),
+      ),
+    );
+
+    throw error;
+  }
 };
 
 // GET ALL ROOMS IN A HOTEL
@@ -134,11 +152,22 @@ export const getSingleRoom = async (roomId, hotelId) => {
 };
 
 // UPDATE A ROOM
-export const updateRoom = async (roomId, hotelId, roomData, user) => {
+export const updateRoom = async (
+  roomId,
+  hotelId,
+  roomData,
+  user,
+  files = [],
+) => {
   // Check if the hotel exists
   const hotel = await prisma.hotel.findUnique({
     where: { id: hotelId },
   });
+
+  // Prevent more than 5 images per room
+  if (room.images.length + (files?.length || 0) > 5) {
+    throw new AppError("A room can have a maximum of 5 images", 400);
+  }
 
   if (!hotel) {
     throw new AppError("Hotel not found", 404);
@@ -164,11 +193,34 @@ export const updateRoom = async (roomId, hotelId, roomData, user) => {
     throw new AppError("Room not found", 404);
   }
 
-  // Update the room
-  return await prisma.room.update({
-    where: { id: roomId },
-    data: roomData,
-  });
+  // Upload new images
+  const uploadedImages = await uploadMultipleToCloudinary(files, "rooms");
+
+  try {
+    // Update room and preserve existing images
+    const updatedRoom = await prisma.room.update({
+      where: { id: roomId },
+      data: {
+        ...roomData,
+        images: [...room.images, ...uploadedImages.map((image) => image.url)],
+        imagePublicIds: [
+          ...room.imagePublicIds,
+          ...uploadedImages.map((image) => image.publicId),
+        ],
+      },
+    });
+
+    return updatedRoom;
+  } catch (error) {
+    // Clean up newly uploaded images if database update fails
+    await Promise.allSettled(
+      uploadedImages.map((image) =>
+        cloudinary.uploader.destroy(image.publicId),
+      ),
+    );
+
+    throw error;
+  }
 };
 
 // DELETE A ROOM

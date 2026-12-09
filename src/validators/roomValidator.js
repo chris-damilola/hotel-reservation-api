@@ -1,5 +1,47 @@
 import { z } from "zod";
 
+// Convert amenities into an array
+const amenitiesSchema = z.preprocess(
+  (value) => {
+    if (typeof value === "string") {
+      try {
+        const parsed = JSON.parse(value);
+
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch {
+        // Treat non-JSON strings as comma-separated amenities
+      }
+
+      return value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    return value;
+  },
+  z.array(z.string().trim().min(1)).optional(),
+);
+
+// Convert numeric values
+const priceSchema = z.preprocess((value) => {
+  if (value === "" || value === undefined || value === null) {
+    return undefined;
+  }
+
+  return value;
+}, z.coerce.number().positive("Price must be greater than zero"));
+
+const capacitySchema = z.preprocess((value) => {
+  if (value === "" || value === undefined || value === null) {
+    return undefined;
+  }
+
+  return value;
+}, z.coerce.number().int().positive("Capacity must be at least 1"));
+
 export const createRoomSchema = z.object({
   roomNumber: z.string().trim().min(1, "Room number is required"),
 
@@ -10,11 +52,11 @@ export const createRoomSchema = z.object({
 
   description: z.string().trim().optional(),
 
-  pricePerNight: z.number().positive("Price must be greater than zero"),
+  pricePerNight: priceSchema,
 
-  capacity: z.number().int().positive("Capacity must be at least 1"),
+  capacity: capacitySchema,
 
-  amenities: z.array(z.string().trim().min(1)).optional(),
+  amenities: amenitiesSchema,
 
   status: z.enum(["AVAILABLE", "MAINTENANCE", "INACTIVE"]).optional(),
 });

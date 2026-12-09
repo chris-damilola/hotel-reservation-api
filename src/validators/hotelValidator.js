@@ -1,5 +1,45 @@
 import { z } from "zod";
 
+// Convert multipart amenities into an array
+const amenitiesSchema = z.preprocess(
+  (value) => {
+    if (typeof value === "string") {
+      try {
+        const parsed = JSON.parse(value);
+
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch {
+        // If it isn't JSON, treat it as comma-separated values
+      }
+
+      return value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    return value;
+  },
+  z.array(z.string().trim().min(1)).optional(),
+);
+
+// Convert multipart numeric values
+const optionalNumber = z.preprocess((value) => {
+  if (value === "" || value === undefined || value === null) {
+    return undefined;
+  }
+
+  return value;
+}, z.coerce.number().int().min(1).max(5).optional());
+
+// Convert empty email strings to undefined
+const optionalEmail = z.preprocess((value) => {
+  if (value === "") return undefined;
+  return value;
+}, z.string().email().optional());
+
 export const createHotelSchema = z.object({
   name: z
     .string()
@@ -16,11 +56,11 @@ export const createHotelSchema = z.object({
 
   country: z.string().trim().min(2, "Country is required"),
 
-  starRating: z.number().int().min(1).max(5).optional(),
+  starRating: optionalNumber,
 
-  amenities: z.array(z.string().trim().min(1)).optional(),
+  amenities: amenitiesSchema,
 
-  contactEmail: z.string().email().optional(),
+  contactEmail: optionalEmail,
 
   contactPhone: z.string().trim().optional(),
 });
