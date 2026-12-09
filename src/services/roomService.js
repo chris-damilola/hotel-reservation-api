@@ -164,11 +164,6 @@ export const updateRoom = async (
     where: { id: hotelId },
   });
 
-  // Prevent more than 5 images per room
-  if (room.images.length + (files?.length || 0) > 5) {
-    throw new AppError("A room can have a maximum of 5 images", 400);
-  }
-
   if (!hotel) {
     throw new AppError("Hotel not found", 404);
   }
@@ -191,6 +186,11 @@ export const updateRoom = async (
 
   if (!room) {
     throw new AppError("Room not found", 404);
+  }
+
+  // Prevent more than 5 images per room
+  if (room.images.length + (files?.length || 0) > 5) {
+    throw new AppError("A room can have a maximum of 5 images", 400);
   }
 
   // Upload new images

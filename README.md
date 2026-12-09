@@ -1,360 +1,261 @@
 # Hotel Reservation API
 
-A robust, secure, and scalable RESTful API for managing hotel reservations, room availability, bookings, payments, and customer reviews.
+A RESTful hotel reservation backend built with **Node.js, Express 5, PostgreSQL, and Prisma ORM**. It provides a complete foundation for managing hotels, rooms, customers, bookings, payments, reviews, and administrative operations.
 
-Built with **Node.js, Express.js, PostgreSQL, and Prisma ORM**, this API provides a comprehensive backend solution for hotel reservation platforms. It supports role-based access control, secure authentication, online payments through Paystack, booking lifecycle management, and administrative operations.
+The API includes JWT authentication, role-based access control, room availability checks, automated booking expiration, Paystack payment integration, and Cloudinary image storage.
 
 ---
 
 ## Table of Contents
 
-1. [Project Overview](#project-overview)
-2. [Features](#features)
-3. [Technology Stack](#technology-stack)
-4. [Project Architecture](#project-architecture)
-5. [Getting Started](#getting-started)
-6. [Environment Variables](#environment-variables)
-7. [Database Setup](#database-setup)
-8. [Creating the Initial Admin Account](#creating-the-initial-admin-account)
-9. [Running the Application](#running-the-application)
-10. [API Documentation](#api-documentation)
-11. [API Endpoints](#api-endpoints)
-12. [Authentication and Authorization](#authentication-and-authorization)
-13. [Booking and Availability Management](#booking-and-availability-management)
-14. [Payment Integration](#payment-integration)
-15. [Booking Lifecycle](#booking-lifecycle)
-16. [Automated Booking Completion](#automated-booking-completion)
-17. [Error Handling](#error-handling)
-18. [Security Features](#security-features)
-19. [Health Check](#health-check)
-20. [Testing](#testing)
-21. [Git and Deployment Considerations](#git-and-deployment-considerations)
-22. [Future Improvements](#future-improvements)
-23. [Contributing](#contributing)
-24. [License](#license)
+- [Overview](#overview)
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Architecture](#architecture)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Database Setup](#database-setup)
+- [Running the Application](#running-the-application)
+- [API Documentation](#api-documentation)
+- [Authentication and Authorization](#authentication-and-authorization)
+- [Booking Lifecycle](#booking-lifecycle)
+- [Payment Integration](#payment-integration)
+- [Image Uploads](#image-uploads)
+- [Background Jobs](#background-jobs)
+- [Error Handling](#error-handling)
+- [Deployment](#deployment)
+- [Project Structure](#project-structure)
+- [Security](#security)
+- [Future Improvements](#future-improvements)
 
 ---
 
-## Project Overview
+## Overview
 
-The Hotel Reservation API provides the backend infrastructure for a hotel booking platform where customers can discover hotels, explore available rooms, make reservations, complete payments, and review their stays.
+The Hotel Reservation API allows customers to discover hotels, explore available rooms, make reservations, complete payments, and submit reviews.
 
-Hotel managers can manage their hotels and rooms, monitor reservations, and manage booking requests.
+Hotel managers can manage their hotels and rooms, monitor bookings, and manage reservation operations.
 
-Administrators have access to broader management capabilities, including user management and platform-wide dashboard information.
+Administrators have platform-wide access to manage users, hotels, bookings, and other resources.
 
-The API is designed using a modular architecture that separates routes, controllers, services, middleware, validators, and configuration files.
-
-It also incorporates security measures and database transaction handling to improve reliability and protect sensitive operations.
+The application is designed with modular architecture, centralized error handling, database transaction safety, and external service integrations.
 
 ---
 
 ## Features
 
-### 1. Authentication and User Management
+### Authentication and User Management
 
-- Customer registration.
-- User login and logout.
+- User registration and login.
 - JWT-based authentication.
-- Secure password hashing using bcrypt.
-- User profile retrieval and updates.
-- Password change functionality.
-- Token versioning for session invalidation.
+- Secure password hashing with bcrypt.
+- User profile management.
+- Password changes.
+- Logout and token invalidation using token versions.
 - Role-based authorization.
-- Administrative user management.
-- User role management.
+- Admin account seeding.
 
-### 2. Hotel Management
+### Hotel Management
 
-- Create hotels.
-- Retrieve all hotels.
-- Retrieve individual hotel details.
+- Create, retrieve, update, and delete hotels.
+- Associate hotels with their managers.
 - Search and filter hotels.
-- Pagination support.
-- Update hotel information.
-- Delete hotels.
-- Hotel manager ownership verification.
-- Hotel amenities management.
+- Pagination.
+- Hotel amenities.
+- Hotel contact information.
+- Hotel image uploads through Cloudinary.
+- Manager ownership verification.
+- Prevent deletion of hotels with existing bookings.
 
-### 3. Room Management
+### Room Management
 
-- Create rooms under specific hotels.
-- Retrieve hotel rooms.
+- Create and manage hotel rooms.
+- Retrieve rooms by hotel.
 - Retrieve individual room details.
 - Update room information.
-- Delete rooms.
-- Manage room prices and capacities.
-- Manage room amenities.
-- Manage room statuses.
-- Prevent duplicate room numbers within the same hotel.
+- Room pricing and capacity.
+- Room amenities.
+- Room status management.
+- Multiple room image uploads.
+- Duplicate room number prevention within a hotel.
 - Prevent deletion of rooms with existing bookings.
 
-### 4. Booking Management
+### Booking Management
 
-- Create hotel room reservations.
+- Create hotel reservations.
 - Check room availability.
-- Calculate booking prices.
-- Automatic booking number generation.
-- Booking history retrieval.
-- Retrieve individual booking details.
-- Customer booking cancellation.
+- Prevent overlapping reservations.
+- Generate booking numbers.
+- Booking status management.
+- Booking cancellation.
 - Manager booking management.
 - Booking rejection.
 - Booking completion.
-- Prevention of overlapping reservations.
-- Transaction-based booking creation.
-- Protection against concurrent booking conflicts.
+- Automatic expiration of unpaid pending bookings.
 
-### 5. Payment Management
+### Payment Management
 
-- Paystack payment gateway integration.
-- Payment initialization.
-- Secure payment verification.
-- Payment history retrieval.
-- Individual payment retrieval.
-- Payment status management.
+- Paystack payment initialization.
+- Payment verification.
+- Payment status tracking.
 - Paystack webhook integration.
 - Webhook signature verification.
-- Duplicate payment prevention.
-- Payment amount and currency verification.
+- Handling of late payments.
+- Manual refund notification for certain late-payment scenarios.
 
-### 6. Review Management
+### Review Management
 
-- Customers can review completed bookings.
-- Rating system from 1 to 5.
-- Optional written comments.
+- Create reviews for completed bookings.
 - Retrieve hotel reviews.
-- Retrieve individual reviews.
 - Update reviews.
 - Delete reviews.
-- Calculate average hotel ratings.
-- Retrieve rating statistics and breakdowns.
-- Prevent duplicate reviews for the same booking.
-
-### 7. Dashboard Management
-
-- Dashboard statistics.
-- Booking information.
-- Hotel and room statistics.
-- Payment information.
 - Review statistics.
 
-Dashboard access and available information depend on the authenticated user's role.
+### Dashboards
 
-### 8. Automated Booking Completion
+- Administrative dashboard statistics.
+- Manager dashboard statistics.
+- Booking and reservation summaries.
+- User and hotel statistics.
 
-- Scheduled booking completion using node-cron.
-- Automatically identifies confirmed bookings whose checkout dates have passed.
-- Updates eligible bookings to `COMPLETED`.
-- Allows customers to review completed bookings without requiring manual status updates.
+### Production Readiness
 
-### 9. API Documentation
-
-- Interactive Swagger UI.
-- OpenAPI documentation.
-- Endpoint descriptions.
-- Request body documentation.
-- Response documentation.
-- JWT authentication support within Swagger.
+- Centralized error handling.
+- Structured application logging with Pino.
+- Request logging with Pino HTTP.
+- Security headers with Helmet.
+- CORS configuration.
+- Rate limiting.
+- Environment variable validation.
+- Health-check endpoint.
+- Graceful server shutdown.
+- Swagger API documentation.
 
 ---
 
 ## Technology Stack
 
-| Technology                | Purpose                          |
-| ------------------------- | -------------------------------- |
-| Node.js                   | JavaScript runtime               |
-| Express.js                | Backend web framework            |
-| PostgreSQL                | Relational database              |
-| Prisma ORM                | Database management and queries  |
-| Prisma PostgreSQL Adapter | PostgreSQL database connectivity |
-| JavaScript (ES Modules)   | Application development          |
-| JWT                       | Authentication                   |
-| bcryptjs                  | Password hashing                 |
-| Zod                       | Request validation               |
-| Paystack                  | Online payment processing        |
-| node-cron                 | Scheduled tasks                  |
-| Pino                      | Structured application logging   |
-| pino-http                 | HTTP request logging             |
-| Helmet                    | HTTP security headers            |
-| CORS                      | Cross-origin resource sharing    |
-| express-rate-limit        | API rate limiting                |
-| Swagger UI                | Interactive API documentation    |
-| swagger-jsdoc             | OpenAPI documentation generation |
-| Nodemon                   | Development server monitoring    |
+| Technology         | Purpose                        |
+| ------------------ | ------------------------------ |
+| Node.js            | JavaScript runtime             |
+| Express 5          | Backend web framework          |
+| PostgreSQL         | Relational database            |
+| Prisma ORM 7       | Database access and migrations |
+| JWT                | Authentication                 |
+| bcryptjs           | Password hashing               |
+| Zod                | Request validation             |
+| Paystack           | Payment processing             |
+| Cloudinary         | Image storage and delivery     |
+| Multer             | Multipart file uploads         |
+| Swagger            | API documentation              |
+| Helmet             | HTTP security headers          |
+| CORS               | Cross-origin resource sharing  |
+| express-rate-limit | API rate limiting              |
+| Pino               | Structured logging             |
+| node-cron          | Scheduled background jobs      |
 
 ---
 
-## Project Architecture
+## Architecture
 
-The application follows a modular and maintainable folder structure.
+The application follows a modular service-based architecture.
 
-```text
-hotel-reservation-api/
-│
-├── generated/
-│   └── prisma/
-│
-├── prisma/
-│   ├── migrations/
-│   ├── schema.prisma
-│   └── seed.js
-│
-├── src/
-│   │
-│   ├── config/
-│   │   ├── database.js
-│   │   ├── env.js
-│   │   ├── logger.js
-│   │   └── swagger.js
-│   │
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── bookingController.js
-│   │   ├── dashboardController.js
-│   │   ├── healthController.js
-│   │   ├── hotelController.js
-│   │   ├── paymentController.js
-│   │   ├── reviewController.js
-│   │   ├── roomController.js
-│   │   └── userController.js
-│   │
-│   ├── jobs/
-│   │   └── bookingCompletionJob.js
-│   │
-│   ├── middleware/
-│   │   ├── authMiddleware.js
-│   │   ├── errorMiddleware.js
-│   │   └── validateMiddleware.js
-│   │
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── bookingRoutes.js
-│   │   ├── dashboardRoutes.js
-│   │   ├── healthRoutes.js
-│   │   ├── hotelRoutes.js
-│   │   ├── paymentRoutes.js
-│   │   ├── reviewRoutes.js
-│   │   ├── roomRoutes.js
-│   │   └── userRoutes.js
-│   │
-│   ├── services/
-│   │   ├── bookingService.js
-│   │   ├── dashboardService.js
-│   │   ├── hotelService.js
-│   │   ├── paymentService.js
-│   │   ├── reviewService.js
-│   │   ├── roomService.js
-│   │   └── userService.js
-│   │
-│   ├── utils/
-│   │   └── AppError.js
-│   │
-│   ├── validators/
-│   │   ├── authValidator.js
-│   │   ├── bookingValidator.js
-│   │   ├── hotelValidator.js
-│   │   ├── paymentValidator.js
-│   │   ├── reviewValidator.js
-│   │   ├── roomValidator.js
-│   │   └── userValidator.js
-│   │
-│   ├── app.js
-│   └── server.js
-│
-├── .env
-├── .env.example
-├── .gitignore
-├── package.json
-├── package-lock.json
-├── prisma.config.ts
-└── README.md
-```
+The main application layers are:
 
-_Note: The structure above represents the main application components. Your actual project may contain additional files._
+**Routes**
+
+Define API endpoints and connect middleware to controllers.
+
+**Middleware**
+
+Handles authentication, authorization, request validation, file uploads, and centralized errors.
+
+**Controllers**
+
+Handle HTTP requests and responses.
+
+**Services**
+
+Contain business logic, database operations, booking rules, payment processing, and resource management.
+
+**Prisma**
+
+Provides database access and schema management.
+
+This separation makes the application easier to maintain, test, and extend.
 
 ---
 
 ## Getting Started
 
-Follow these instructions to set up the project locally.
-
 ### Prerequisites
 
-Ensure you have the following installed:
+Make sure you have the following installed:
 
-- Node.js (LTS version recommended).
-- npm.
-- PostgreSQL.
-- Git.
-- A PostgreSQL database management tool such as pgAdmin.
-- A Paystack account for payment integration.
+- Node.js
+- npm
+- PostgreSQL or a Supabase PostgreSQL database
+- Git
+- A Cloudinary account
+- A Paystack account for payment integration
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/chris-damilola/hotel-reservation-api.git
 ```
 
-Navigate into the project directory:
+Navigate into the project:
 
 ```bash
 cd hotel-reservation-api
 ```
 
-### 2. Install Dependencies
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
+### 3. Configure environment variables
 
 Create a `.env` file in the project root.
 
-Use `.env.example` as a reference.
+Use the environment variable template below.
 
-Configure the required variables before starting the application.
+### 4. Configure the database
 
-### 4. Configure PostgreSQL
+Make sure your PostgreSQL database is running and your `DATABASE_URL` is correctly configured.
 
-Create a PostgreSQL database for the project.
-
-Update your `DATABASE_URL` in the `.env` file with your PostgreSQL connection string.
-
-### 5. Run Database Migrations
-
-Apply the Prisma migrations:
-
-```bash
-npx prisma migrate dev
-```
-
-Generate the Prisma Client:
+### 5. Generate Prisma Client
 
 ```bash
 npx prisma generate
 ```
 
-### 6. Create the Initial Administrator
+### 6. Apply database migrations
 
-After configuring the administrator credentials in `.env`, run:
+For local development:
+
+```bash
+npx prisma migrate dev
+```
+
+### 7. Create the administrator account
+
+Configure the administrator credentials in your `.env` file, then run:
 
 ```bash
 npm run create-admin
 ```
 
-This creates the initial administrator account.
-
-The script checks whether an administrator with the configured email already exists to prevent duplicate account creation.
-
-### 7. Start the Development Server
+### 8. Start the development server
 
 ```bash
 npm run dev
 ```
 
-The API should now be available at:
+The API will be available at:
 
 ```text
 http://localhost:5000
@@ -364,138 +265,93 @@ http://localhost:5000
 
 ## Environment Variables
 
-The application requires the following environment variables:
-
-| Variable            | Description                          |
-| ------------------- | ------------------------------------ |
-| NODE_ENV            | Application environment              |
-| PORT                | Server port                          |
-| DATABASE_URL        | PostgreSQL connection string         |
-| JWT_SECRET          | Secret used to sign and verify JWTs  |
-| JWT_EXPIRES_IN      | JWT expiration duration              |
-| PAYSTACK_SECRET_KEY | Paystack secret API key              |
-| CLIENT_URL          | Frontend application URL             |
-| ADMIN_FIRST_NAME    | Initial administrator's first name   |
-| ADMIN_LAST_NAME     | Initial administrator's last name    |
-| ADMIN_EMAIL         | Initial administrator's email        |
-| ADMIN_PASSWORD      | Initial administrator's password     |
-| ADMIN_PHONE         | Initial administrator's phone number |
+The application uses environment variables to manage configuration and sensitive credentials.
 
 Example `.env` configuration:
 
 ```env
-NODE_ENV=development
+# Application
 PORT=5000
+NODE_ENV=development
 
-DATABASE_URL="postgresql://username:password@localhost:5432/hotel_reservation_db"
+# Database
+DATABASE_URL="your_postgresql_connection_string"
 
-JWT_SECRET=your_long_random_secret_key
-JWT_EXPIRES_IN=1d
+# JWT Authentication
+JWT_SECRET="your_secure_secret_at_least_32_characters"
+JWT_EXPIRES_IN="1d"
 
-PAYSTACK_SECRET_KEY=sk_test_your_paystack_secret_key
+# Paystack
+PAYSTACK_SECRET_KEY="your_paystack_secret_key"
 
-CLIENT_URL=http://localhost:3000
+# Frontend
+CLIENT_URL="http://localhost:3000"
 
-ADMIN_FIRST_NAME=Admin
-ADMIN_LAST_NAME=User
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=YourStrongPassword123!
-ADMIN_PHONE=08012345678
+# Administrator Account
+ADMIN_FIRST_NAME="Admin"
+ADMIN_LAST_NAME="User"
+ADMIN_EMAIL="admin@example.com"
+ADMIN_PASSWORD="your_secure_admin_password"
+ADMIN_PHONE="08000000000"
+
+# Cloudinary
+CLOUDINARY_CLOUD_NAME="your_cloud_name"
+CLOUDINARY_API_KEY="your_cloudinary_api_key"
+CLOUDINARY_API_SECRET="your_cloudinary_api_secret"
 ```
 
-**Important Security Notes:**
+**Important:**
 
-- Never commit your actual `.env` file to GitHub.
-- Never expose your JWT secret.
-- Never expose your Paystack secret key.
-- Use strong passwords.
-- Use Paystack live credentials only when deploying to production.
+- Never commit your `.env` file to GitHub.
+- Use strong, unique JWT secrets.
+- Keep Paystack and Cloudinary credentials private.
 - Configure production environment variables through your hosting provider.
+- Use `.env.example` to document required variables without exposing real credentials.
 
 ---
 
 ## Database Setup
 
-The application uses PostgreSQL with Prisma ORM.
+The project uses PostgreSQL with Prisma ORM.
 
-The database contains the following primary models:
+### Prisma schema
 
-| Model   | Description                                             |
-| ------- | ------------------------------------------------------- |
-| User    | Stores customer, manager, and administrator information |
-| Hotel   | Stores hotel information and amenities                  |
-| Room    | Stores hotel room information                           |
-| Booking | Stores customer reservations                            |
-| Payment | Stores payment transactions                             |
-| Review  | Stores customer reviews and ratings                     |
+The database contains the following main models:
 
-### User Roles
+| Model   | Description                                   |
+| ------- | --------------------------------------------- |
+| User    | Customer, manager, and administrator accounts |
+| Hotel   | Hotel information and ownership               |
+| Room    | Rooms belonging to hotels                     |
+| Booking | Customer reservations                         |
+| Payment | Booking payment records                       |
+| Review  | Customer reviews                              |
 
-The application supports three user roles:
+### Database migrations
 
-- `CUSTOMER`
-- `MANAGER`
-- `ADMIN`
-
-### Booking Statuses
-
-- `PENDING`
-- `CONFIRMED`
-- `CANCELLED`
-- `COMPLETED`
-- `REJECTED`
-
-### Payment Statuses
-
-- `PENDING`
-- `SUCCESSFUL`
-- `FAILED`
-- `REFUNDED`
-
-### Room Statuses
-
-- `AVAILABLE`
-- `MAINTENANCE`
-- `INACTIVE`
-
-### Payment Methods
-
-- `CARD`
-- `BANK_TRANSFER`
-- `CASH`
-
-Although CASH is represented in the database payment method enum, the current online payment implementation supports CARD and BANK_TRANSFER through Paystack. Manual cash payment processing has not been implemented.
-
----
-
-## Creating the Initial Admin Account
-
-The application uses an environment-based administrator creation script.
-
-Configure these variables:
-
-```env
-ADMIN_FIRST_NAME=
-ADMIN_LAST_NAME=
-ADMIN_EMAIL=
-ADMIN_PASSWORD=
-ADMIN_PHONE=
-```
-
-Run:
+Create a new migration during development:
 
 ```bash
-npm run create-admin
+npx prisma migrate dev --name migration_name
 ```
 
-The script:
+Generate Prisma Client:
 
-1. Validates the administrator credentials.
-2. Checks whether the email already exists.
-3. Hashes the administrator password using bcrypt.
-4. Creates the account with the `ADMIN` role.
+```bash
+npx prisma generate
+```
 
-Public registration does not allow users to register themselves as administrators or managers.
+Check migration status:
+
+```bash
+npx prisma migrate status
+```
+
+For production deployment:
+
+```bash
+npx prisma migrate deploy
+```
 
 ---
 
@@ -507,164 +363,49 @@ Public registration does not allow users to register themselves as administrator
 npm run dev
 ```
 
+Uses Nodemon to restart the application when files change.
+
 ### Production
 
 ```bash
 npm start
 ```
 
-The available npm scripts include:
+### Create administrator
 
-| Command                | Description                                 |
-| ---------------------- | ------------------------------------------- |
-| `npm run dev`          | Starts the development server using Nodemon |
-| `npm start`            | Starts the application                      |
-| `npm run create-admin` | Creates the initial administrator account   |
+```bash
+npm run create-admin
+```
 
 ---
 
 ## API Documentation
 
-The API uses Swagger UI for interactive documentation.
+The API uses Swagger for interactive documentation.
 
-After starting the application, visit:
+Once the application is running, visit:
 
 ```text
 http://localhost:5000/api-docs
 ```
 
-Swagger provides documentation for the available API endpoints, request parameters, request bodies, response structures, and authentication requirements.
+The Swagger interface provides documentation for available endpoints, request parameters, request bodies, authentication requirements, and response structures.
 
-### Authenticating Through Swagger
+### Main API resource groups
 
-1. Register or log in through the authentication endpoints.
-2. Copy the JWT access token returned by the login endpoint.
-3. Click the **Authorize** button in Swagger.
-4. Enter your token.
-5. Click Authorize.
+| Resource                     | Description                                     |
+| ---------------------------- | ----------------------------------------------- |
+| `/api/auth`                  | Registration, login, authentication, and logout |
+| `/api/users`                 | User profiles and administration                |
+| `/api/hotels`                | Hotel management                                |
+| `/api/hotels/:hotelId/rooms` | Room management                                 |
+| `/api/bookings`              | Reservation management                          |
+| `/api/payments`              | Payment initialization and verification         |
+| `/api/reviews`               | Review management                               |
+| `/api/dashboard`             | Dashboard statistics                            |
+| `/api/health`                | Application health check                        |
 
-You can now access protected endpoints according to your assigned role.
-
----
-
-## API Endpoints
-
-All API endpoints use the following base URL during local development:
-
-```text
-http://localhost:5000/api
-```
-
-### 1. Authentication
-
-Base route: `/auth`
-
-| Method | Endpoint         | Description                           |
-| ------ | ---------------- | ------------------------------------- |
-| POST   | `/auth/register` | Register a customer                   |
-| POST   | `/auth/login`    | Authenticate a user                   |
-| GET    | `/auth/me`       | Retrieve authenticated user           |
-| POST   | `/auth/logout`   | Log out and invalidate existing token |
-
-### 2. Users
-
-Base route: `/users`
-
-| Method | Endpoint                 | Description                |
-| ------ | ------------------------ | -------------------------- |
-| GET    | `/users/me`              | Retrieve user profile      |
-| PATCH  | `/users/me`              | Update user profile        |
-| PATCH  | `/users/change-password` | Change password            |
-| GET    | `/users`                 | Retrieve all users (Admin) |
-| GET    | `/users/:userId`         | Retrieve a user (Admin)    |
-| PATCH  | `/users/:userId/role`    | Update user role (Admin)   |
-| DELETE | `/users/:userId`         | Delete a user (Admin)      |
-
-### 3. Hotels
-
-Base route: `/hotels`
-
-| Method | Endpoint           | Description            |
-| ------ | ------------------ | ---------------------- |
-| POST   | `/hotels`          | Create a hotel         |
-| GET    | `/hotels`          | Retrieve hotels        |
-| GET    | `/hotels/:hotelId` | Retrieve hotel details |
-| PATCH  | `/hotels/:hotelId` | Update hotel           |
-| DELETE | `/hotels/:hotelId` | Delete hotel           |
-
-### 4. Rooms
-
-Base route: `/hotels`
-
-| Method | Endpoint                         | Description           |
-| ------ | -------------------------------- | --------------------- |
-| POST   | `/hotels/:hotelId/rooms`         | Create a room         |
-| GET    | `/hotels/:hotelId/rooms`         | Retrieve hotel rooms  |
-| GET    | `/hotels/:hotelId/rooms/:roomId` | Retrieve room details |
-| PATCH  | `/hotels/:hotelId/rooms/:roomId` | Update room           |
-| DELETE | `/hotels/:hotelId/rooms/:roomId` | Delete room           |
-
-### 5. Bookings
-
-Base route: `/bookings`
-
-| Method | Endpoint                        | Description                  |
-| ------ | ------------------------------- | ---------------------------- |
-| POST   | `/bookings/check-availability`  | Check room availability      |
-| POST   | `/bookings/calculate-price`     | Calculate booking price      |
-| POST   | `/bookings`                     | Create a booking             |
-| GET    | `/bookings/my-bookings`         | Retrieve customer's bookings |
-| GET    | `/bookings/manager/bookings`    | Retrieve manager bookings    |
-| GET    | `/bookings/:bookingId`          | Retrieve booking details     |
-| PATCH  | `/bookings/:bookingId/cancel`   | Cancel a booking             |
-| PATCH  | `/bookings/:bookingId/complete` | Complete a booking           |
-| PATCH  | `/bookings/:bookingId/reject`   | Reject a pending booking     |
-
-### 6. Payments
-
-Base route: `/payments`
-
-| Method | Endpoint                      | Description                  |
-| ------ | ----------------------------- | ---------------------------- |
-| POST   | `/payments`                   | Initialize payment           |
-| GET    | `/payments/my-payments`       | Retrieve customer's payments |
-| GET    | `/payments/:paymentId`        | Retrieve payment details     |
-| POST   | `/payments/:paymentId/verify` | Verify payment               |
-
-Paystack webhook endpoint:
-
-```text
-POST /api/payments/webhook
-```
-
-This endpoint receives Paystack payment event notifications.
-
-### 7. Reviews
-
-Base route: `/reviews`
-
-| Method | Endpoint                         | Description                      |
-| ------ | -------------------------------- | -------------------------------- |
-| POST   | `/reviews`                       | Create a review                  |
-| GET    | `/reviews/hotels/:hotelId`       | Retrieve hotel reviews           |
-| GET    | `/reviews/hotels/:hotelId/stats` | Retrieve hotel rating statistics |
-| GET    | `/reviews/:reviewId`             | Retrieve review details          |
-| PATCH  | `/reviews/:reviewId`             | Update a review                  |
-| DELETE | `/reviews/:reviewId`             | Delete a review                  |
-
-### 8. Dashboard
-
-Base route: `/dashboard`
-
-Dashboard endpoints provide statistics and management information according to the authenticated user's role.
-
-Refer to Swagger documentation for the exact dashboard endpoint paths and response structures.
-
-### 9. Health Check
-
-| Method | Endpoint  | Description                   |
-| ------ | --------- | ----------------------------- |
-| GET    | `/health` | Check API and database health |
+Refer to Swagger for the complete endpoint list and the required HTTP methods.
 
 ---
 
@@ -672,182 +413,174 @@ Refer to Swagger documentation for the exact dashboard endpoint paths and respon
 
 The API uses JSON Web Tokens (JWT) to authenticate users.
 
-After successful login, the API returns an access token that must be included in the Authorization header when accessing protected endpoints.
+After successful login, the API returns an access token.
 
-Example:
+Include the token in protected requests:
 
 ```http
 Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-### Role-Based Access Control
+### User roles
 
-The application implements role-based authorization.
+The application supports three roles:
 
-**CUSTOMER**
+| Role     | Permissions                                                                             |
+| -------- | --------------------------------------------------------------------------------------- |
+| CUSTOMER | Browse hotels, make bookings, manage personal reservations, and submit eligible reviews |
+| MANAGER  | Manage assigned hotels and rooms, and manage related bookings                           |
+| ADMIN    | Manage platform resources and users                                                     |
 
-Customers can:
+Role-based authorization prevents users from accessing operations outside their permissions.
 
-- Manage their profiles.
-- Browse hotels and rooms.
-- Check room availability.
-- Create bookings.
-- Manage their bookings.
-- Make payments.
-- View payment history.
-- Submit reviews for completed bookings.
-
-**MANAGER**
-
-Managers can:
-
-- Create and manage their hotels.
-- Create and manage rooms belonging to their hotels.
-- View bookings associated with their hotels.
-- Reject eligible pending bookings.
-- Complete eligible confirmed bookings.
-- Access permitted dashboard information.
-
-**ADMIN**
-
-Administrators have broader management privileges, including:
-
-- Managing users.
-- Updating user roles.
-- Managing hotels and rooms.
-- Accessing platform-wide booking information.
-- Managing bookings.
-- Accessing administrative dashboard information.
-
-The API also implements token versioning. When a user logs out, changes their password, or has their role updated, existing tokens are invalidated through the token version mechanism.
-
----
-
-## Booking and Availability Management
-
-The booking system validates room availability before allowing reservations.
-
-It checks:
-
-- Whether the requested room exists.
-- Whether the room is available.
-- Whether the number of guests is within the room's capacity.
-- Whether the check-in date is valid.
-- Whether the checkout date is after check-in.
-- Whether another pending or confirmed booking overlaps with the requested dates.
-
-### Preventing Double Bookings
-
-The booking creation process uses database transactions and PostgreSQL row-level locking to reduce the risk of concurrent reservations for the same room.
-
-Booking creation also uses transaction isolation and retry handling for serialization conflicts.
-
-### Booking Price Calculation
-
-The total booking amount is calculated using:
-
-```text
-Total Amount = Price Per Night × Number of Nights
-```
-
-The client cannot directly determine the booking amount or payment status.
-
-The API calculates the amount using the room's stored price.
-
----
-
-## Payment Integration
-
-The API integrates with Paystack to process online payments.
-
-### Payment Process
-
-1. A customer creates a booking.
-2. The customer initializes a payment.
-3. The API creates a pending payment record.
-4. The API sends the transaction initialization request to Paystack.
-5. Paystack returns an authorization URL.
-6. The customer completes payment through Paystack.
-7. Paystack sends a webhook notification.
-8. The API validates the webhook signature.
-9. The payment is verified against Paystack's transaction verification endpoint.
-10. The payment record is updated.
-11. The associated booking is confirmed after successful verification.
-
-### Payment Security
-
-The implementation includes:
-
-- Server-side payment amount calculation.
-- Unique transaction references.
-- Paystack transaction verification.
-- Amount verification.
-- Currency verification.
-- Transaction reference verification.
-- Webhook signature verification using HMAC SHA512.
-- Timing-safe signature comparison.
-- Duplicate payment prevention.
-- Database transaction handling.
-
-### Testing Payments
-
-Use Paystack test credentials during development.
-
-Do not use real payment credentials or real transactions when testing.
-
-For more information, visit the official Paystack documentation:
-
-https://paystack.com/docs/
+Hotel and room management also includes ownership verification for managers.
 
 ---
 
 ## Booking Lifecycle
 
-The booking system supports the following statuses:
+Bookings follow a controlled reservation lifecycle.
 
-| Status    | Description                                                |
-| --------- | ---------------------------------------------------------- |
-| PENDING   | Booking created but not yet confirmed                      |
-| CONFIRMED | Booking successfully confirmed                             |
-| REJECTED  | Booking rejected by an authorized manager or administrator |
-| EXPIRED   | Booking expires when no payment is made                    |
-| CANCELLED | Booking cancelled                                          |
-| COMPLETED | Customer's stay has been completed                         |
+### Booking statuses
 
-A booking can only be reviewed after it reaches the `COMPLETED` status.
+| Status    | Description                              |
+| --------- | ---------------------------------------- |
+| PENDING   | Reservation created and awaiting payment |
+| CONFIRMED | Reservation successfully confirmed       |
+| CANCELLED | Reservation cancelled                    |
+| COMPLETED | Guest stay completed                     |
+| REJECTED  | Reservation rejected                     |
+| EXPIRED   | Pending reservation expired              |
 
-Managers or administrators can manually complete eligible bookings through the booking completion endpoint.
+### Booking expiration
 
-The application also includes an automated booking completion job.
+New pending bookings receive an expiration time of 30 minutes after creation.
 
-### Booking Expiration
+A scheduled background job checks for expired reservations.
 
-- Newly created bookings start with `PENDING` status.
-- Customers have 30 minutes to complete payment.
-- A scheduled background job checks for expired bookings every minute.
-- Unpaid pending bookings are automatically marked as `EXPIRED`.
-- Expired bookings no longer block room availability.
-- Expired bookings cannot receive new payment initializations.
-- If an already-initialized payment succeeds after a booking expires, the booking remains `EXPIRED` and requires manual refund processing.
+If a pending booking expires without a successful payment, its status changes to `EXPIRED`.
+
+Expired bookings no longer block room availability.
+
+### Availability protection
+
+The booking service checks for overlapping reservations before creating a booking.
+
+It uses database transactions, row-level locking, and serializable transaction isolation to reduce the risk of double bookings.
 
 ---
 
-## Automated Booking Completion
+## Payment Integration
 
-The API uses `node-cron` to automatically complete eligible bookings.
+The application integrates with Paystack to process booking payments.
 
-The scheduled task runs daily at midnight and identifies bookings that satisfy the following conditions:
+### Payment workflow
 
-- Booking status is `CONFIRMED`.
-- Checkout date has passed.
+1. A customer creates a booking.
+2. The customer initiates payment.
+3. The API initializes a Paystack transaction.
+4. The customer completes payment through Paystack.
+5. The API verifies the transaction.
+6. The booking is confirmed after successful payment.
 
-Eligible bookings are automatically updated to:
+### Webhooks
+
+The API supports Paystack webhooks.
+
+Webhook signatures are verified using the configured Paystack secret key and the raw request body.
+
+### Late payment handling
+
+The application handles successful payments received after a booking has already been cancelled, rejected, or expired.
+
+In such cases, the payment can be recorded as successful while the booking remains in its existing status. The API flags the situation for manual refund handling.
+
+**Note:** Paystack should remain in test mode until the required business verification and live-payment configuration are completed.
+
+---
+
+## Image Uploads
+
+Hotel and room images are uploaded to Cloudinary.
+
+Multer processes incoming multipart form-data requests and temporarily stores uploaded images in memory before forwarding them to Cloudinary.
+
+### Supported image formats
+
+- JPEG
+- PNG
+- WEBP
+
+### Upload limits
+
+- Maximum file size: 5 MB per image.
+- Maximum upload count: 5 images per request.
+- Maximum stored images: 5 images per hotel or room.
+
+### Cloudinary folders
+
+Hotel images:
 
 ```text
-COMPLETED
+hotel-reservation-api/hotels
 ```
 
-This removes the need for managers to manually complete every reservation.
+Room images:
+
+```text
+hotel-reservation-api/rooms
+```
+
+### Upload request format
+
+Image uploads use:
+
+```http
+Content-Type: multipart/form-data
+```
+
+Use the field name:
+
+```text
+images
+```
+
+When uploading multiple images, repeat the `images` field for each file.
+
+The database stores:
+
+- `images`: Cloudinary secure image URLs.
+- `imagePublicIds`: Cloudinary public IDs.
+
+The public IDs are retained to support future image-management operations.
+
+---
+
+## Background Jobs
+
+The application uses `node-cron` to execute scheduled tasks.
+
+### Booking expiration job
+
+Runs every minute.
+
+Responsibilities:
+
+- Find expired pending bookings.
+- Check payment status.
+- Avoid expiring bookings with successful payments.
+- Update eligible bookings to `EXPIRED`.
+
+### Booking completion job
+
+Runs daily.
+
+Responsibilities:
+
+- Find eligible bookings whose checkout dates have passed.
+- Update their status to `COMPLETED`.
+
+These jobs help automate reservation lifecycle management.
 
 ---
 
@@ -855,208 +588,187 @@ This removes the need for managers to manually complete every reservation.
 
 The API uses centralized error-handling middleware.
 
-It provides consistent JSON error responses and handles common database errors.
+It handles:
 
-Example:
+- Application errors.
+- Prisma database errors.
+- Duplicate records.
+- Missing records.
+- Database relationship violations.
+- Multer file upload errors.
+- Unexpected server errors.
+
+Responses follow a consistent structure:
 
 ```json
 {
   "success": false,
-  "message": "A record with this information already exists."
+  "message": "An error occurred"
 }
 ```
 
-Common HTTP status codes include:
+Development responses may include stack traces to assist debugging.
 
-| Status Code | Description                     |
-| ----------- | ------------------------------- |
-| 200         | Request successful              |
-| 201         | Resource created                |
-| 400         | Bad request or validation error |
-| 401         | Authentication required         |
-| 403         | Access forbidden                |
-| 404         | Resource not found              |
-| 409         | Resource conflict               |
-| 429         | Too many requests               |
-| 500         | Internal server error           |
-| 503         | Service unavailable             |
-
-In production, internal server errors do not expose stack traces or sensitive implementation details to clients.
+Internal error details are hidden in production.
 
 ---
 
-## Security Features
+## Deployment
 
-The API incorporates several security measures:
+The backend is deployed using Railway, with Supabase providing PostgreSQL database hosting.
 
-- JWT authentication.
-- Role-based access control.
-- Password hashing using bcrypt.
-- Token versioning and session invalidation.
-- Zod request validation.
-- Helmet security headers.
-- CORS configuration.
-- General API rate limiting.
-- Login rate limiting.
-- Registration rate limiting.
-- Password change rate limiting.
-- Payment rate limiting.
-- Secure Paystack webhook signature verification.
-- Database transaction handling.
-- Protection against duplicate bookings.
-- Environment variable validation.
-- Production error-message protection.
-- Server-side payment verification.
+### Production services
 
----
+| Service             | Provider   |
+| ------------------- | ---------- |
+| Backend hosting     | Railway    |
+| PostgreSQL database | Supabase   |
+| Image storage       | Cloudinary |
+| Payment processing  | Paystack   |
+| Source control      | GitHub     |
 
-## Health Check
+### Production deployment steps
 
-The API provides a health-check endpoint:
-
-```text
-GET /api/health
-```
-
-Example successful response:
-
-```json
-{
-  "success": true,
-  "message": "API is healthy",
-  "data": {
-    "server": "running",
-    "database": "connected",
-    "timestamp": "2026-12-04T00:00:00.000Z"
-  }
-}
-```
-
-The endpoint checks whether the application can successfully communicate with the PostgreSQL database.
-
-It can be used by monitoring services and deployment platforms.
-
----
-
-## Testing
-
-The API has been tested using Swagger UI and HTTP requests.
-
-The following major components have been tested during development:
-
-- User registration and login.
-- Authentication and authorization.
-- Hotel management.
-- Room management.
-- Room availability checks.
-- Booking creation and cancellation.
-- Booking lifecycle management.
-- Payment initialization.
-- Paystack payment verification.
-- Paystack webhook processing.
-- Review creation and management.
-- Dashboard operations.
-- Administrative user management.
-- Automated booking completion.
-- Health-check endpoint.
-- Rate limiting.
-- Environment configuration.
-- Error handling.
-
-Interactive API testing is available through:
-
-```text
-http://localhost:5000/api-docs
-```
-
----
-
-## Git and Deployment Considerations
-
-Before deploying the application:
-
-1. Set `NODE_ENV=production`.
-2. Configure production PostgreSQL credentials.
-3. Generate a strong JWT secret.
-4. Configure your Paystack live secret key securely.
-5. Set the correct production frontend URL in `CLIENT_URL`.
-6. Apply database migrations.
-7. Ensure `.env` is excluded from Git.
-8. Configure HTTPS.
-9. Configure your Paystack production webhook URL.
-10. Set up database backups.
-11. Configure application monitoring and logging.
-12. Ensure the scheduled booking completion job runs reliably.
-
-For production database migrations, use:
+1. Push the project to GitHub.
+2. Connect the GitHub repository to Railway.
+3. Configure the required production environment variables.
+4. Configure the Supabase database connection.
+5. Run production migrations:
 
 ```bash
 npx prisma migrate deploy
 ```
 
-Do not use development migration commands as part of your normal production deployment process.
+6. Generate Prisma Client during the build process:
+
+```bash
+npx prisma generate
+```
+
+7. Deploy the application.
+8. Verify the health endpoint and Swagger documentation.
+
+### Production API
+
+Base URL:
+
+```text
+https://hotel-reservation-api-production.up.railway.app
+```
+
+Health check:
+
+```text
+https://hotel-reservation-api-production.up.railway.app/api/health
+```
+
+Swagger documentation:
+
+```text
+https://hotel-reservation-api-production.up.railway.app/api-docs
+```
+
+---
+
+## Project Structure
+
+```text
+hotel-reservation-api/
+│
+├── prisma/
+│   ├── migrations/
+│   ├── schema.prisma
+│   └── seed.js
+│
+├── src/
+│   ├── config/
+│   │   ├── cloudinary.js
+│   │   ├── database.js
+│   │   └── env.js
+│   │
+│   ├── controllers/
+│   │
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   ├── errorMiddleware.js
+│   │   ├── uploadMiddleware.js
+│   │   └── ...
+│   │
+│   ├── routes/
+│   │
+│   ├── services/
+│   │
+│   ├── validators/
+│   │
+│   ├── utils/
+│   │   ├── AppError.js
+│   │   └── cloudinaryUpload.js
+│   │
+│   ├── jobs/
+│   │
+│   └── server.js
+│
+├── generated/
+│   └── prisma/
+│
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+├── prisma.config.ts
+└── README.md
+```
+
+---
+
+## Security
+
+Security measures implemented include:
+
+- Password hashing with bcrypt.
+- JWT-based authentication.
+- Token invalidation after logout and password changes.
+- Role-based authorization.
+- Manager ownership checks.
+- Request validation using Zod.
+- Security headers through Helmet.
+- Configurable CORS.
+- Rate limiting.
+- Paystack webhook signature verification.
+- Environment variable validation.
+- Production error-message protection.
+
+Never expose secret keys, database passwords, JWT secrets, or private credentials in source control.
 
 ---
 
 ## Future Improvements
 
-Potential enhancements for future versions include:
+Potential enhancements include:
 
-- Refund processing.
-- Manual cash payment management.
-- Email notifications.
-- SMS notifications.
-- Booking confirmation emails.
-- Password reset functionality.
-- Image uploads for hotels and rooms.
+- Automated test coverage with Jest or Vitest.
+- Refresh token rotation.
+- Email notifications for bookings and payments.
+- Password reset through email.
+- Automated refund processing.
+- Image deletion and replacement management.
 - Advanced hotel search and filtering.
-- Hotel location and map integration.
-- Discounts and promotional codes.
-- Booking modification.
-- Advanced analytics.
-- Automated database backups.
-- Automated integration testing.
-- API monitoring and alerting.
-- Deployment automation.
-- Multi-currency payment support.
-
----
-
-## Contributing
-
-Contributions, suggestions, and improvements are welcome.
-
-To contribute:
-
-1. Fork the repository.
-2. Create a new feature branch.
-3. Implement your changes.
-4. Test your changes.
-5. Commit your changes with a descriptive message.
-6. Submit a pull request.
-
-Example:
-
-```bash
-git checkout -b feature/new-feature
-```
+- Booking analytics and reporting.
+- Redis caching.
+- CI/CD automation.
+- Frontend integration.
 
 ---
 
 ## License
 
-This project is licensed under the MIT License.
+This project is currently available under the license specified in the repository's `LICENSE` file.
 
-See the `LICENSE` file for more information.
+If no license has been added, specify one before distributing the project.
 
 ---
 
 ## Author
 
-**Damilola Ogunleye**
-
-Hotel Reservation API
-
-Built with Node.js, Express.js, PostgreSQL, Prisma ORM, and Paystack.
-
----
+Developed as a hotel reservation backend project using modern Node.js technologies.

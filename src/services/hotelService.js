@@ -76,8 +76,38 @@ export const getAllHotels = async (filters) => {
     prisma.hotel.count({ where }),
   ]);
 
+  const reviewStats = hotels.length
+    ? await prisma.review.groupBy({
+        by: ["hotelId"],
+        where: {
+          hotelId: {
+            in: hotels.map((hotel) => hotel.id),
+          },
+        },
+        _avg: {
+          rating: true,
+        },
+        _count: {
+          rating: true,
+        },
+      })
+    : [];
+  const reviewStatsByHotelId = new Map(
+    reviewStats.map((stats) => [stats.hotelId, stats]),
+  );
+
   return {
-    hotels,
+    hotels: hotels.map((hotel) => {
+      const stats = reviewStatsByHotelId.get(hotel.id);
+
+      return {
+        ...hotel,
+        averageRating: stats?._avg.rating
+          ? Number(stats._avg.rating.toFixed(1))
+          : 0,
+        totalReviews: stats?._count.rating || 0,
+      };
+    }),
     totalHotels,
     totalPages: Math.ceil(totalHotels / limit),
     currentPage: page,
@@ -108,13 +138,13 @@ export const updateHotel = async (hotelId, hotelData, user, files = []) => {
     },
   });
 
+  if (!existingHotel) {
+    throw new AppError("Hotel not found", 404);
+  }
+
   // Prevent more than 5 images per hotel
   if (existingHotel.images.length + (files?.length || 0) > 5) {
     throw new AppError("A hotel can have a maximum of 5 images", 400);
-  }
-
-  if (!existingHotel) {
-    throw new AppError("Hotel not found", 404);
   }
 
   // Check ownership
