@@ -2,6 +2,7 @@ import prisma from "../config/database.js";
 import AppError from "../utils/AppError.js";
 import cloudinary from "../config/cloudinary.js";
 import { uploadMultipleToCloudinary } from "../utils/cloudinaryUpload.js";
+import { reconcileImages, removeCloudinaryImages } from "../utils/cloudinaryImages.js";
 
 // Create Hotel
 export const createHotel = async (hotelData, managerId, files = []) => {
@@ -152,29 +153,37 @@ export const updateHotel = async (hotelId, hotelData, user, files = []) => {
     throw new AppError("You are not authorized to update this hotel", 403);
   }
 
-  // Upload new images
-  const uploadedImages = await uploadMultipleToCloudinary(files, "hotels");
+  const { imagesToKeep, ...hotelFields } = hotelData;
+  const retainedImages = reconcileImages(
+    existingHotel.images,
+    existingHotel.imagePublicIds,
+    imagesToKeep,
+  );
 
+  // Upload new images
+  if (retainedImages.images.length + files.length > 5) {
+    throw new AppError("A hotel can have a maximum of 5 images", 400);
+  }
+
+  const uploadedImages = await uploadMultipleToCloudinary(files, "hotels");
+  let updatedHotel;
   try {
-    // Append new images to existing images
-    const updatedHotel = await prisma.hotel.update({
+    updatedHotel = await prisma.hotel.update({
       where: {
         id: hotelId,
       },
       data: {
-        ...hotelData,
+        ...hotelFields,
         images: [
-          ...existingHotel.images,
+          ...retainedImages.images,
           ...uploadedImages.map((image) => image.url),
         ],
         imagePublicIds: [
-          ...existingHotel.imagePublicIds,
+          ...retainedImages.imagePublicIds,
           ...uploadedImages.map((image) => image.publicId),
         ],
       },
     });
-
-    return updatedHotel;
   } catch (error) {
     // Clean up newly uploaded images if database update fails
     await Promise.allSettled(
@@ -185,6 +194,9 @@ export const updateHotel = async (hotelId, hotelData, user, files = []) => {
 
     throw error;
   }
+
+  await removeCloudinaryImages(retainedImages.removedPublicIds, "hotel");
+  return updatedHotel;
 };
 
 // DELETE HOTEL

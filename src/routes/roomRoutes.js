@@ -68,6 +68,11 @@ const router = express.Router();
  *                 type: array
  *                 items:
  *                   type: string
+ *               imagesToKeep:
+ *                 type: array
+ *                 description: Existing image URLs to retain. Omit to keep all current images or pass an empty array to remove all.
+ *                 items:
+ *                   type: string
  *                 example: [WiFi, Air Conditioning, TV]
  *     responses:
  *       201:

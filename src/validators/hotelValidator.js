@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imagesToKeepSchema } from "./imageValidator.js";
 
 // Convert multipart amenities into an array
 const amenitiesSchema = z.preprocess(
@@ -67,6 +68,7 @@ export const createHotelSchema = z.object({
 
 export const updateHotelSchema = createHotelSchema
   .partial()
+  .extend({ imagesToKeep: imagesToKeepSchema })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided for an update",
   });

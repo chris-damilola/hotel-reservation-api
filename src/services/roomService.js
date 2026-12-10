@@ -2,6 +2,7 @@ import prisma from "../config/database.js";
 import AppError from "../utils/AppError.js";
 import cloudinary from "../config/cloudinary.js";
 import { uploadMultipleToCloudinary } from "../utils/cloudinaryUpload.js";
+import { reconcileImages, removeCloudinaryImages } from "../utils/cloudinaryImages.js";
 
 // CREATE ROOM
 export const createRoom = async (roomData, hotelId, user, files = []) => {
@@ -188,29 +189,34 @@ export const updateRoom = async (
     throw new AppError("Room not found", 404);
   }
 
+  const { imagesToKeep, ...roomFields } = roomData;
+  const retainedImages = reconcileImages(
+    room.images,
+    room.imagePublicIds,
+    imagesToKeep,
+  );
+
   // Prevent more than 5 images per room
-  if (room.images.length + (files?.length || 0) > 5) {
+  if (retainedImages.images.length + (files?.length || 0) > 5) {
     throw new AppError("A room can have a maximum of 5 images", 400);
   }
 
   // Upload new images
   const uploadedImages = await uploadMultipleToCloudinary(files, "rooms");
 
+  let updatedRoom;
   try {
-    // Update room and preserve existing images
-    const updatedRoom = await prisma.room.update({
+    updatedRoom = await prisma.room.update({
       where: { id: roomId },
       data: {
-        ...roomData,
-        images: [...room.images, ...uploadedImages.map((image) => image.url)],
+        ...roomFields,
+        images: [...retainedImages.images, ...uploadedImages.map((image) => image.url)],
         imagePublicIds: [
-          ...room.imagePublicIds,
+          ...retainedImages.imagePublicIds,
           ...uploadedImages.map((image) => image.publicId),
         ],
       },
     });
-
-    return updatedRoom;
   } catch (error) {
     // Clean up newly uploaded images if database update fails
     await Promise.allSettled(
@@ -221,6 +227,9 @@ export const updateRoom = async (
 
     throw error;
   }
+
+  await removeCloudinaryImages(retainedImages.removedPublicIds, "room");
+  return updatedRoom;
 };
 
 // DELETE A ROOM

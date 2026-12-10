@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imagesToKeepSchema } from "./imageValidator.js";
 
 // Convert amenities into an array
 const amenitiesSchema = z.preprocess(
@@ -63,6 +64,7 @@ export const createRoomSchema = z.object({
 
 export const updateRoomSchema = createRoomSchema
   .partial()
+  .extend({ imagesToKeep: imagesToKeepSchema })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided for update",
   });
